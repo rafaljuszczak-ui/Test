@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OSNOWA — Maison of the T-Shirt</title>
+<meta name="description" content="OSNOWA. Numbered t-shirts in rare fibres, made by hand in Europe and Japan. Made to measure, repaired for life.">
+<meta name="theme-color" content="#f3efe8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="announce">Edition II — Winter 2026 · Private appointments in Warsaw &amp; Kraków · Complimentary insured delivery</div>
+
+<header class="nav" id="top">
+  <button class="nav-menu" aria-label="Menu" data-open-menu>
+    <span></span><span></span>
+  </button>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="#collection">Collection</a>
+    <a href="#making">The Making</a>
+    <a href="#misura">Su Misura</a>
+  </nav>
+  <a class="logo" href="#top" aria-label="OSNOWA home">OSNOWA</a>
+  <nav class="nav-links right" aria-label="Secondary">
+    <a href="#circle">The Circle</a>
+    <a href="#passport">Passport</a>
+    <button class="bag-btn" data-open-bag>Bag <span class="bag-count" data-bag-count>0</span></button>
+  </nav>
+</header>
+
+<div class="mobile-menu" data-menu hidden>
+  <a href="#collection">Collection</a>
+  <a href="#making">The Making</a>
+  <a href="#misura">Su Misura</a>
+  <a href="#circle">The Circle</a>
+  <a href="#passport">Passport</a>
+</div>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Maison of the T-Shirt · Est. 2026</p>
+      <h1>The last t-shirt<br><em>you will ever buy.</em></h1>
+      <p class="lede">Rare fibres, knitted slowly, sewn by one pair of hands and numbered. Each OSNOWA piece is made in an edition of no more than 150, carries a digital passport, and is repaired by us for life.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#collection">Discover Edition II</a>
+        <a class="btn ghost" href="#misura">Book a fitting</a>
+      </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hero-plate">
+        <div class="tee-wrap" data-hero-tee></div>
+        <div class="plate-meta">
+          <span>N°01 · Sea Island</span>
+          <span>037 / 150</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PILLARS -->
+  <section class="pillars">
+    <div><span class="num">150</span><p>Pieces per edition. Never restocked.</p></div>
+    <div><span class="num">1</span><p>Artisan sews each piece from cut to finish.</p></div>
+    <div><span class="num">∞</span><p>Lifetime repair, re-dye and re-fit.</p></div>
+    <div><span class="num">0</span><p>Visible logos. The fabric speaks.</p></div>
+  </section>
+
+  <!-- COLLECTION -->
+  <section class="section" id="collection">
+    <header class="section-head">
+      <p class="eyebrow">Edition II · Winter 2026</p>
+      <h2>The Collection</h2>
+      <p class="section-sub">Six pieces. Each one starts with a fibre most people never get to touch.</p>
+    </header>
+    <div class="filters" role="tablist" aria-label="Filter collection">
+      <button class="chip active" data-filter="all">All</button>
+      <button class="chip" data-filter="edition">Numbered editions</button>
+      <button class="chip" data-filter="bespoke">Made to measure</button>
+      <button class="chip" data-filter="art">Atelier</button>
+    </div>
+    <div class="grid" data-grid></div>
+  </section>
+
+  <!-- MAKING -->
+  <section class="section making" id="making">
+    <header class="section-head">
+      <p class="eyebrow">The Making</p>
+      <h2>From fibre to passport</h2>
+      <p class="section-sub">Most luxury t-shirts are finished in under an hour. Ours take weeks.</p>
+    </header>
+    <ol class="steps">
+      <li><span class="step-no">I</span><h3>Fibre</h3><p>Extra-long-staple cotton from Sea Island, Giza and Peru, Mongolian cashmere and mulberry silk, spun in Biella.</p></li>
+      <li><span class="step-no">II</span><h3>Knit</h3><p>Knitted slowly on vintage loopwheel machines in Wakayama, or on fine-gauge circular knitters in northern Italy, so the yarn is never under tension.</p></li>
+      <li><span class="step-no">III</span><h3>Rest</h3><p>Fabric rests for 72 hours before cutting, then is pre-washed, so your piece will not twist or shrink.</p></li>
+      <li><span class="step-no">IV</span><h3>Sew</h3><p>One artisan cuts and sews each piece. Hand-finished collar, single-needle seams, mother-of-pearl tag stitch.</p></li>
+      <li><span class="step-no">V</span><h3>Number</h3><p>Each piece is numbered by hand and paired with an NFC passport recording its fibre, mill, maker and care history.</p></li>
+    </ol>
+  </section>
+
+  <!-- SU MISURA -->
+  <section class="section misura" id="misura">
+    <div class="misura-copy">
+      <p class="eyebrow">Su Misura</p>
+      <h2>Cut for one body.</h2>
+      <p>Twenty-two measurements, a choice of eleven fibres, and three fittings in Warsaw, Kraków or at your home. Your pattern is kept in our archive, so every future piece is cut to it.</p>
+      <ul class="ticks">
+        <li>Private fitting with our master tailor</li>
+        <li>Delivery in 6–8 weeks</li>
+        <li>Personal pattern held in our archive</li>
+        <li>From 9,000 zł</li>
+      </ul>
+    </div>
+    <form class="card form" data-fitting-form>
+      <h3>Request a private fitting</h3>
+      <label>Name<input name="name" required autocomplete="name"></label>
+      <label>Email<input name="email" type="email" required autocomplete="email"></label>
+      <label>Phone<input name="phone" type="tel" autocomplete="tel"></label>
+      <div class="row">
+        <label>City
+          <select name="city">
+            <option>Warsaw — Atelier</option>
+            <option>Kraków — Atelier</option>
+            <option>At my home or office</option>
+            <option>Video consultation</option>
+          </select>
+        </label>
+        <label>Preferred date<input name="date" type="date"></label>
+      </div>
+      <button class="btn full" type="submit">Request appointment</button>
+      <p class="form-note" data-fitting-note>A concierge replies within 24 hours.</p>
+    </form>
+  </section>
+
+  <!-- PASSPORT -->
+  <section class="section passport" id="passport">
+    <div class="passport-card" aria-hidden="true">
+      <div class="pc-top"><span>OSNOWA</span><span>DIGITAL PASSPORT</span></div>
+      <div class="pc-no">N°01 — 037/150</div>
+      <dl>
+        <div><dt>Fibre</dt><dd>West Indian Sea Island cotton</dd></div>
+        <div><dt>Spun</dt><dd>Biella, Italy</dd></div>
+        <div><dt>Knitted</dt><dd>Wakayama, Japan</dd></div>
+        <div><dt>Sewn by</dt><dd>Atelier, Warsaw — A.K.</dd></div>
+        <div><dt>Owner</dt><dd>Private</dd></div>
+        <div><dt>Care log</dt><dd>2 services</dd></div>
+      </dl>
+    </div>
+    <div>
+      <p class="eyebrow">Provenance</p>
+      <h2>Every piece has a passport.</h2>
+      <p>Tap your phone to the sewn-in NFC tag to see where your piece's fibre was grown, who knitted and sewed it, and every repair since. The passport proves the piece is genuine, makes resale simple, and is ready for the EU Digital Product Passport.</p>
+    </div>
+  </section>
+
+  <!-- CIRCLE -->
+  <section class="section circle" id="circle">
+    <header class="section-head">
+      <p class="eyebrow">The Circle</p>
+      <h2>Ownership, not a purchase.</h2>
+    </header>
+    <div class="circle-grid">
+      <article class="card"><h3>Lifetime care</h3><p>We repair, re-dye or re-fit any OSNOWA piece, for life. Collection and return at no cost.</p></article>
+      <article class="card"><h3>First access</h3><p>Owners can reserve each new edition 72 hours before it is announced.</p></article>
+      <article class="card"><h3>Private evenings</h3><p>Dinners with the mills and artisans behind each edition in Warsaw, Milan and Kyoto.</p></article>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section class="section letter">
+    <h2>Letters from the atelier</h2>
+    <p>Four times a year. New editions, the people who make them, never a sale.</p>
+    <form class="letter-form" data-letter-form>
+      <input type="email" name="email" placeholder="Your email" required aria-label="Email">
+      <button class="btn" type="submit">Subscribe</button>
+    </form>
+    <p class="form-note" data-letter-note></p>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="logo small">OSNOWA</div>
+  <div class="foot-cols">
+    <div><h4>Maison</h4><a href="#making">The Making</a><a href="#passport">Passport</a><a href="#circle">The Circle</a></div>
+    <div><h4>Client care</h4><a href="#misura">Appointments</a><a href="#">Delivery &amp; returns</a><a href="#">Care guide</a></div>
+    <div><h4>Ateliers</h4><span>Warsaw — by appointment</span><span>Kraków — by appointment</span></div>
+  </div>
+  <p class="fine">© 2026 OSNOWA. Prices include 23% VAT. Made-to-measure pieces are made for you alone and cannot be returned.</p>
+</footer>
+
+<!-- PRODUCT DIALOG -->
+<dialog class="sheet" data-product-dialog>
+  <button class="close" data-close aria-label="Close">×</button>
+  <div class="pd" data-product-body></div>
+</dialog>
+
+<!-- BAG -->
+<aside class="bag" data-bag aria-label="Shopping bag" hidden>
+  <div class="bag-head"><h3>Your bag</h3><button class="close" data-close-bag aria-label="Close bag">×</button></div>
+  <div class="bag-items" data-bag-items></div>
+  <div class="bag-foot">
+    <div class="bag-total"><span>Total, incl. VAT</span><strong data-bag-total>0 zł</strong></div>
+    <button class="btn full" data-checkout>Proceed to private checkout</button>
+    <p class="form-note">Insured delivery in a signature box. 14-day returns on numbered editions.</p>
+  </div>
+</aside>
+<div class="scrim" data-scrim hidden></div>
+
+<!-- CHECKOUT -->
+<dialog class="sheet narrow" data-checkout-dialog>
+  <button class="close" data-close aria-label="Close">×</button>
+  <form class="form" data-checkout-form>
+    <p class="eyebrow">Private checkout</p>
+    <h3>A concierge will confirm your order personally.</h3>
+    <label>Full name<input name="name" required autocomplete="name"></label>
+    <label>Email<input name="email" type="email" required autocomplete="email"></label>
+    <label>Phone<input name="phone" type="tel" required autocomplete="tel"></label>
+    <label>Delivery
+      <select name="delivery">
+        <option>Insured courier — complimentary</option>
+        <option>Hand delivery in Warsaw / Kraków</option>
+        <option>Collect at atelier</option>
+      </select>
+    </label>
+    <button class="btn full" type="submit">Reserve my pieces</button>
+    <p class="form-note">Payment by BLIK, card, Apple Pay or bank transfer once your concierge confirms. Demo: no payment is taken.</p>
+  </form>
+  <div class="thanks" data-thanks hidden>
+    <p class="eyebrow">Reserved</p>
+    <h3>Thank you.</h3>
+    <p>Your pieces are held for 48 hours. Your concierge will call you shortly.</p>
+    <button class="btn" data-close>Close</button>
+  </div>
+</dialog>
+
+<div class="toast" data-toast role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
