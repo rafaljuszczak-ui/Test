@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>Agadir & Marrakech Flights</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: boarding-pass rows in two lanes (out / back), trip total pinned on top */
+:root{
+  --bg:#f3f5fb; --surface:#ffffff; --fg:#141a33; --muted:#5b6380; --line:#dde2ef;
+  --accent:#2446b8; --accent-soft:#e4e9fb; --sun:#e8a21a; --sun-soft:#fdf1d8;
+  --good:#17805a; --warn:#b4570f; --warn-soft:#fbeadb;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Inter",ui-sans-serif,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1122; --surface:#161c33; --fg:#e8ebf6; --muted:#9aa2c0; --line:#2a3252;
+  --accent:#8aa2ff; --accent-soft:#222c55; --sun:#f2b743; --sun-soft:#3a2f17;
+  --good:#4fc896; --warn:#f0a060; --warn-soft:#3b2717; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1122; --surface:#161c33; --fg:#e8ebf6; --muted:#9aa2c0; --line:#2a3252;
+  --accent:#8aa2ff; --accent-soft:#222c55; --sun:#f2b743; --sun-soft:#3a2f17;
+  --good:#4fc896; --warn:#f0a060; --warn-soft:#3b2717; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:grid;gap:22px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:20px;margin:0}
+.sub{color:var(--muted);margin:6px 0 0;max-width:68ch}
+.codes{font-family:var(--mono);font-weight:700;letter-spacing:.02em}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.pick{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;min-width:0}
+.pick.star{border-color:var(--sun);background:linear-gradient(var(--sun-soft),var(--surface) 70%)}
+.pick .price{font-family:var(--display);font-weight:800;font-size:30px;font-variant-numeric:tabular-nums}
+.pick .legs{font-size:13.5px;color:var(--muted);display:grid;gap:2px}
+.pick button{justify-self:start}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--fg);padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+.ctl{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.ctl label{color:var(--muted)}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.total{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--fg);color:var(--bg);border-radius:14px;padding:12px 16px;
+  display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.total .sum{font-family:var(--display);font-weight:800;font-size:26px;font-variant-numeric:tabular-nums}
+.total .det{font-size:13.5px;opacity:.85;min-width:0}
+
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:860px){.lanes{grid-template-columns:1fr}}
+.lane{display:grid;gap:10px;align-content:start;min-width:0}
+.lane-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.lane-head .count{color:var(--muted);font-size:13px}
+
+.pass{background:var(--surface);border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:1fr auto;cursor:pointer;text-align:left;font:inherit;color:inherit;padding:0;width:100%;min-width:0}
+.pass:hover{border-color:var(--accent)}
+.pass[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.pass .main{padding:12px 14px;display:grid;gap:6px;min-width:0}
+.pass .stub{border-left:2px dashed var(--line);padding:12px 14px;display:grid;align-content:center;justify-items:end;gap:2px;min-width:96px}
+.pass .stub .p{font-family:var(--display);font-weight:800;font-size:21px;font-variant-numeric:tabular-nums}
+.pass .stub .pp{font-size:12px;color:var(--muted)}
+.row1{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.route{font-family:var(--mono);font-weight:700;font-size:15px}
+.when{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.air{font-size:13.5px}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.tag.star{background:var(--sun-soft);color:var(--fg)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.good{background:transparent;color:var(--good);border:1px solid var(--good)}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--surface);border-radius:9px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--accent)}
+.total .btn{background:var(--bg);color:var(--fg);border-color:var(--bg)}
+.empty{color:var(--muted);font-size:14px;padding:12px;border:1px dashed var(--line);border-radius:12px}
+.notes{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:14px;color:var(--muted)}
+.notes ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px}
+.notes strong{color:var(--fg)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">2 adults · prices are totals for both, in CHF · searched 1 Dec 2026</div>
+    <h1>Into <span class="codes">AGA</span> on 26 Dec, home from <span class="codes">RAK</span> in January</h1>
+    <p class="sub">Outbound from Basel or Zurich to Agadir on 26 December, back from Marrakech to Basel or Zurich between 1 and 14 January. Pick one flight in each column to see your trip total, then book each leg with its link.</p>
+  </header>
+
+  <section>
+    <div class="picks" id="picks"></div>
+  </section>
+
+  <div class="controls" role="group" aria-label="Filters">
+    <div class="ctl"><label>Home airport</label>
+      <div class="seg" id="f-air">
+        <button id="air-any" data-v="any" aria-pressed="true">Either</button>
+        <button id="air-bsl" data-v="BSL" aria-pressed="false">Basel</button>
+        <button id="air-zrh" data-v="ZRH" aria-pressed="false">Zurich</button>
+      </div></div>
+    <div class="ctl"><label>Return</label>
+      <div class="seg" id="f-week">
+        <button id="wk-any" data-v="any" aria-pressed="true">1–14 Jan</button>
+        <button id="wk-1" data-v="1" aria-pressed="false">1–7 Jan</button>
+        <button id="wk-2" data-v="2" aria-pressed="false">8–14 Jan</button>
+      </div></div>
+    <div class="ctl"><input type="checkbox" id="f-star"><label for="f-star">Star Alliance only</label></div>
+    <div class="ctl"><input type="checkbox" id="f-easy"><label for="f-easy">Hide overnight layovers &amp; airport changes</label></div>
+    <div class="ctl"><label>Sort</label>
+      <div class="seg" id="f-sort">
+        <button id="s-price" data-v="price" aria-pressed="true">Price</button>
+        <button id="s-dur" data-v="dur" aria-pressed="false">Duration</button>
+      </div></div>
+  </div>
+
+  <div class="total" id="total" aria-live="polite"></div>
+
+  <div class="lanes">
+    <section class="lane">
+      <div class="lane-head"><h2>Out · 26 Dec → Agadir</h2><span class="count" id="c-out"></span></div>
+      <div id="l-out" class="lane"></div>
+    </section>
+    <section class="lane">
+      <div class="lane-head"><h2>Back · Marrakech → home</h2><span class="count" id="c-ret"></span></div>
+      <div id="l-ret" class="lane"></div>
+    </section>
+  </div>
+
+  <div class="notes">
+    <strong>Before you book</strong>
+    <ul>
+      <li>Fares are from a Kiwi.com search on 1 Dec 2026 and include one cabin bag each. Holiday fares move fast, so check the price on the booking page.</li>
+      <li>Checked bags are only included where a flight says so. On easyJet, Ryanair and Air Arabia a hold bag costs extra, about CHF 40–70 per bag per flight.</li>
+      <li>With Senator status, Star Alliance flights (Swiss, Lufthansa, TAP) normally add a free extra checked bag, lounge access and priority boarding, and earn Miles &amp; More status miles. That's why the Swiss and TAP pairing is worth more than the price difference suggests.</li>
+      <li>Flights through Kiwi.com that combine different airlines are separate tickets (self-transfer). If you miss a connection, the next airline doesn't have to rebook you.</li>
+      <li>Agadir to Marrakech overland is about 3 hours by CTM/Supratours bus or car.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const K="https://kiwi.com/u/";
+// p = total CHF for 2 adults; d = minutes; flags: star, bags (checked included), night (overnight layover), self (self-transfer / multiple tickets), apt (airport change)
+const OUT=[
+ {id:"o1",a:"BSL",r:"BSL → RBA → AGA",dt:"26 Dec 19:40",at:"27 Dec 20:20",d:1540,al:"Air Arabia Maroc",p:516,u:"7jrf73c4z8",night:1},
+ {id:"o2",a:"ZRH",r:"ZRH → BEG → MAD → AGA",dt:"26 Dec 20:50",at:"27 Dec 22:45",d:1615,al:"Air Serbia + Ryanair",p:560,u:"mmkjxqs8q9",night:1,self:1},
+ {id:"o3",a:"BSL",r:"BSL → MAN → AGA",dt:"26 Dec 11:15",at:"27 Dec 10:30",d:1455,al:"easyJet + Ryanair",p:636,u:"2whzkkqrbw",night:1,self:1},
+ {id:"o4",a:"ZRH",r:"ZRH → DUS → AGA",dt:"26 Dec 08:40",at:"26 Dec 16:45",d:545,al:"Eurowings",p:674,u:"s4z9k5sxuc"},
+ {id:"o5",a:"ZRH",r:"ZRH → MAN → AGA",dt:"26 Dec 10:25",at:"27 Dec 10:30",d:1505,al:"easyJet + Ryanair",p:674,u:"ggdhgc9fvh",night:1,self:1},
+ {id:"o6",a:"ZRH",r:"ZRH → DUS / NRN → AGA",dt:"26 Dec 08:40",at:"26 Dec 22:55",d:915,al:"Eurowings + Ryanair",p:690,u:"5b3rzrmbw9",self:1,apt:1},
+ {id:"o7",a:"ZRH",r:"ZRH → MXP / BGY → AGA",dt:"26 Dec 20:30",at:"27 Dec 10:00",d:870,al:"Ethiopian + Ryanair",p:711,u:"p2j3wqkn87",night:1,self:1,apt:1},
+ {id:"o8",a:"BSL",r:"BSL → AGA",dt:"26 Dec 15:10",at:"26 Dec 18:00",d:230,al:"easyJet · direct",p:782,u:"9q3wrbd2cz"},
+ {id:"o9",a:"ZRH",r:"ZRH → LTN / STN → AGA",dt:"26 Dec 10:20",at:"26 Dec 19:05",d:585,al:"easyJet + Ryanair",p:818,u:"mqvwmywz4y",self:1,apt:1},
+ {id:"o10",a:"ZRH",r:"ZRH → RAK → AGA",dt:"26 Dec 06:15",at:"26 Dec 10:25",d:310,al:"Swiss",p:860,u:"53y6m6zsrq",star:1,bags:1},
+ {id:"o11",a:"BSL",r:"BSL → MAN → AGA",dt:"26 Dec 11:15",at:"26 Dec 18:40",d:505,al:"easyJet",p:921,u:"2vyr6n3kjp",self:1},
+ {id:"o12",a:"BSL",r:"BSL → HAM → AGA",dt:"26 Dec 06:00",at:"26 Dec 12:40",d:460,al:"easyJet + Condor",p:926,u:"q59f3p4rwy",self:1},
+ {id:"o13",a:"ZRH",r:"ZRH → FRA → AGA",dt:"26 Dec 07:35",at:"26 Dec 13:40",d:425,al:"Condor",p:940,u:"bpjxq7tnfu"}
+];
+const RET=[
+ {id:"r1",a:"BSL",day:14,r:"RAK → CDG → AMS → BSL",dt:"14 Jan 05:05",at:"14 Jan 17:25",d:680,al:"KLM",p:176,u:"ygy9jdppf7"},
+ {id:"r2",a:"ZRH",day:14,r:"RAK → CMN → ZRH",dt:"14 Jan 23:05",at:"15 Jan 11:15",d:670,al:"Royal Air Maroc",p:176,u:"zmsztx624f",night:1},
+ {id:"r3",a:"ZRH",day:13,r:"RAK → CMN → ZRH",dt:"13 Jan 05:10",at:"13 Jan 11:30",d:320,al:"Royal Air Maroc",p:183,u:"um7bkfzmjr"},
+ {id:"r4",a:"ZRH",day:14,r:"RAK → LIS → ZRH",dt:"14 Jan 14:15",at:"14 Jan 22:35",d:440,al:"TAP Air Portugal",p:205,u:"hd5k39rw8h",star:1},
+ {id:"r5",a:"ZRH",day:13,r:"RAK → ZRH",dt:"13 Jan 10:05",at:"13 Jan 14:30",d:205,al:"easyJet · direct",p:211,u:"utsp5z3ttm"},
+ {id:"r6",a:"BSL",day:14,r:"RAK → BSL",dt:"14 Jan 18:35",at:"14 Jan 23:00",d:205,al:"easyJet · direct",p:225,u:"cnjgzwkccy"},
+ {id:"r7",a:"BSL",day:12,r:"RAK → BSL",dt:"12 Jan 18:30",at:"12 Jan 22:55",d:205,al:"easyJet · direct",p:229,u:"hz6f76mm9n"},
+ {id:"r8",a:"ZRH",day:13,r:"RAK → LIS → ZRH",dt:"13 Jan 11:45",at:"13 Jan 22:35",d:590,al:"TAP Air Portugal",p:230,u:"3x498kz4gc",star:1},
+ {id:"r9",a:"ZRH",day:14,r:"RAK → MAD → ZRH",dt:"14 Jan 13:30",at:"14 Jan 22:30",d:480,al:"Iberia Express + Iberia",p:234,u:"vhy5np3rjy"},
+ {id:"r10",a:"BSL",day:13,r:"RAK → BSL",dt:"13 Jan 18:40",at:"13 Jan 23:05",d:205,al:"easyJet · direct",p:238,u:"b2879dw3mf"},
+ {id:"r11",a:"ZRH",day:12,r:"RAK → LIS → ZRH",dt:"12 Jan 12:40",at:"12 Jan 22:35",d:535,al:"TAP Air Portugal",p:258,u:"b9fzh4d3tc",star:1},
+ {id:"r12",a:"BSL",day:8,r:"RAK → CDG → AMS → BSL",dt:"8 Jan 05:05",at:"8 Jan 17:25",d:680,al:"KLM",p:267,u:"bkrb4gqhcn"},
+ {id:"r13",a:"BSL",day:14,r:"RAK → BUD → BSL",dt:"14 Jan 20:10",at:"15 Jan 08:35",d:685,al:"Wizz Air",p:303,u:"jcj95b2v8g",night:1},
+ {id:"r14",a:"BSL",day:8,r:"RAK → CDG → BSL",dt:"8 Jan 05:05",at:"8 Jan 13:55",d:470,al:"Air France",p:311,u:"kqyd85nj4f"},
+ {id:"r15",a:"BSL",day:14,r:"RAK → FRA → BSL",dt:"14 Jan 14:45",at:"14 Jan 22:35",d:410,al:"Lufthansa",p:344,u:"d3wght2rzr",star:1,bags:1},
+ {id:"r16",a:"ZRH",day:6,r:"RAK → CMN → ZRH",dt:"6 Jan 05:10",at:"6 Jan 11:50",d:340,al:"Royal Air Maroc",p:364,u:"bxzf3xqx59"},
+ {id:"r17",a:"ZRH",day:8,r:"RAK → CMN → ZRH",dt:"8 Jan 05:10",at:"8 Jan 11:05",d:295,al:"Royal Air Maroc",p:364,u:"k6s3pfmdr9"},
+ {id:"r18",a:"ZRH",day:11,r:"RAK → ZRH",dt:"11 Jan 12:25",at:"11 Jan 16:55",d:210,al:"Swiss · direct",p:379,u:"8phwk34mnn",star:1},
+ {id:"r19",a:"BSL",day:11,r:"RAK → BSL",dt:"11 Jan 17:45",at:"11 Jan 22:10",d:205,al:"easyJet · direct",p:444,u:"xm3hs7yrp4"},
+ {id:"r20",a:"ZRH",day:6,r:"RAK → AGA → ZRH",dt:"6 Jan 13:00",at:"6 Jan 19:10",d:370,al:"Swiss",p:584,u:"wncsypsuvq",star:1},
+ {id:"r21",a:"ZRH",day:1,r:"RAK → ZRH",dt:"1 Jan 09:25",at:"1 Jan 13:50",d:205,al:"Swiss · direct",p:599,u:"b42zbzu49s",star:1},
+ {id:"r22",a:"ZRH",day:8,r:"RAK → ZRH",dt:"8 Jan 09:25",at:"8 Jan 13:50",d:205,al:"Swiss · direct",p:639,u:"w7rhm5fst5",star:1}
+];
+const PICKS=[
+ {t:"Best value",o:"o8",r:"r6",why:"Direct both ways on easyJet, Basel to Basel. Fastest door to door, about CHF 500 each."},
+ {t:"Senator pick",o:"o10",r:"r4",why:"Swiss out (2 checked bags included), TAP back. Star Alliance both ways, so your Senator perks apply. Only about CHF 60 more than the best value pair.",star:1},
+ {t:"Cheapest without overnight stops",o:"o4",r:"r3",why:"Eurowings via Düsseldorf, Royal Air Maroc via Casablanca, Zurich both ways. Lands in Agadir the same afternoon. Cheaper pairs exist only with a night spent at a connecting airport."}
+];
+const st={air:"any",week:"any",star:false,easy:false,sort:"price",o:"o8",r:"r6"};
+try{const s=JSON.parse(localStorage.getItem("aga-sel")||"null");if(s){Object.assign(st,s)}}catch(e){}
+const save=()=>{try{localStorage.setItem("aga-sel",JSON.stringify(st))}catch(e){}};
+const byId=id=>OUT.concat(RET).find(f=>f.id===id);
+const hm=m=>`${Math.floor(m/60)}h ${String(m%60).padStart(2,"0")}m`;
+const chf=n=>"CHF "+n.toLocaleString("de-CH");
+function tags(f){const t=[];
+ if(f.star)t.push('<span class="tag star">★ Star Alliance</span>');
+ if(f.bags)t.push('<span class="tag good">2 checked bags incl.</span>');
+ if(f.night)t.push('<span class="tag warn">Overnight layover</span>');
+ if(f.apt)t.push('<span class="tag warn">Airport change</span>');
+ if(f.self)t.push('<span class="tag">Self-transfer</span>');
+ return t.join("")}
+function card(f,dir){const sel=(dir==="o"?st.o:st.r)===f.id;
+ return `<button class="pass" id="pass-${f.id}" data-dir="${dir}" data-id="${f.id}" aria-pressed="${sel}">
+  <div class="main"><div class="row1"><span class="route">${f.r}</span></div>
+  <div class="when">${f.dt} → ${f.at} · ${hm(f.d)}</div>
+  <div class="air">${f.al}</div><div class="tags">${tags(f)}</div></div>
+  <div class="stub"><span class="p">${chf(f.p)}</span><span class="pp">${chf(Math.round(f.p/2))} pp</span></div></button>`}
+function keep(f,isRet){
+ if(st.air!=="any"&&f.a!==st.air)return false;
+ if(st.star&&!f.star)return false;
+ if(st.easy&&(f.night||f.apt))return false;
+ if(isRet&&st.week==="1"&&f.day>7)return false;
+ if(isRet&&st.week==="2"&&f.day<8)return false;
+ return true}
+const sorter=(a,b)=>st.sort==="price"?a.p-b.p||a.d-b.d:a.d-b.d||a.p-b.p;
+function render(){
+ const o=OUT.filter(f=>keep(f,false)).sort(sorter), r=RET.filter(f=>keep(f,true)).sort(sorter);
+ document.getElementById("l-out").innerHTML=o.length?o.map(f=>card(f,"o")).join(""):'<div class="empty">No outbound flights match these filters.</div>';
+ document.getElementById("l-ret").innerHTML=r.length?r.map(f=>card(f,"r")).join(""):'<div class="empty">No return flights match these filters.</div>';
+ document.getElementById("c-out").textContent=o.length+" options";
+ document.getElementById("c-ret").textContent=r.length+" options";
+ const so=byId(st.o), sr=byId(st.r);
+ document.getElementById("total").innerHTML=so&&sr?
+  `<div class="det"><div class="eyebrow" style="color:inherit;opacity:.7">Your trip · 2 adults</div>
+   <span class="codes">${so.r}</span> ${so.dt}<br><span class="codes">${sr.r}</span> ${sr.dt}</div>
+   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="sum">${chf(so.p+sr.p)}</span>
+   <a class="btn" href="${K+so.u}" target="_blank" rel="noopener">Book out</a><a class="btn" href="${K+sr.u}" target="_blank" rel="noopener">Book back</a></div>`
+  :`<div class="det">Pick one flight in each column to see your trip total.</div>`;
+ for(const g of ["air","week","sort"]){const box=document.getElementById("f-"+g);
+  box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===st[g])))}
+ document.getElementById("f-star").checked=st.star;document.getElementById("f-easy").checked=st.easy;
+ save()}
+function renderPicks(){
+ document.getElementById("picks").innerHTML=PICKS.map(k=>{const o=byId(k.o),r=byId(k.r);
+  return `<article class="pick${k.star?" star":""}"><div class="eyebrow">${k.t}</div>
+   <div class="price">${chf(o.p+r.p)}</div>
+   <div class="legs"><span><span class="codes">${o.r}</span> · ${o.dt} · ${o.al}</span><span><span class="codes">${r.r}</span> · ${r.dt} · ${r.al}</span></div>
+   <p style="margin:0;font-size:13.5px">${k.why}</p>
+   <button class="btn ghost" id="pick-${k.o}-${k.r}" data-o="${k.o}" data-r="${k.r}">Use this pair</button></article>`}).join("")}
+document.addEventListener("click",e=>{
+ const p=e.target.closest(".pass");if(p){st[p.dataset.dir]=p.dataset.id;render();return}
+ const k=e.target.closest("[data-o]");if(k){st.o=k.dataset.o;st.r=k.dataset.r;st.air="any";st.week="any";st.star=false;st.easy=false;render();
+   document.getElementById("total").scrollIntoView({behavior:"smooth",block:"nearest"});return}
+ const s=e.target.closest(".seg button");if(s){st[s.parentElement.id.slice(2)]=s.dataset.v;render()}});
+document.getElementById("f-star").addEventListener("change",e=>{st.star=e.target.checked;render()});
+document.getElementById("f-easy").addEventListener("change",e=>{st.easy=e.target.checked;render()});
+renderPicks();render();
+</script>
+
+</body>
+</html>
