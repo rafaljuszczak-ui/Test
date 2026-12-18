@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.expo/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+apps/mobile/android/
+# commit apps/mobile/ios/ once the broadcast extension has been added (see its README)
+apps/mobile/ios/
+supabase/.temp/

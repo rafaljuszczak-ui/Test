@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viewfie live demo (Zurich)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the product itself, loud and live, like opening the app on a train
+   IDEA: a TikTok-style feed where every video is a stranger's phone screen, live
+   PICTURE: full-screen moving phone screens: navigation, a chat typed and deleted, a search, a one-way ticket, a flat
+   COLOUR and TYPE: Viewfie black, lime #D4FF3A, live coral; Inter Tight for Viewfie, the phone's own system font inside screens
+   LAYOUT: the phone fills a phone; on wide screens a framed phone beside a short pitch */
+:root{color-scheme:dark;--lime:#D4FF3A;--live:#FF3B5C;--muted:#A1A1A8;--ui:"Inter Tight",system-ui,sans-serif;--sys:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#fff;font:16px/1.4 var(--ui);overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.stage{height:100dvh;display:flex;align-items:center;justify-content:center;gap:64px;padding:20px}
+.pitch{display:none;width:360px}
+@media(min-width:1000px){.pitch{display:block}}
+.wm{display:flex;align-items:center;gap:9px;font-weight:900;font-size:22px;letter-spacing:-.5px}
+.wm i{width:15px;height:24px;border:3px solid var(--lime);border-radius:5px}
+.pitch h1{font-size:50px;line-height:1.02;font-weight:900;letter-spacing:-1.8px;margin:22px 0 14px;text-wrap:balance}
+.pitch p{color:var(--muted);margin:0 0 16px;font-size:17px}
+.pitch ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px;font-size:15px;color:#d1d1d6}
+.pitch li{display:flex;gap:10px}
+.pitch li b{color:var(--lime);flex:none;width:20px}
+.pitch .note{font-size:13px;color:#6e6e73;margin-top:22px}
+.device{position:relative;flex:none;width:min(390px,calc((100dvh - 40px)*.462));height:min(844px,calc(100dvh - 40px));border-radius:46px;overflow:hidden;background:#000;box-shadow:0 0 0 9px #161618,0 0 0 10.5px #3a3a3c,0 50px 110px -30px rgba(212,255,58,.3)}
+@media(max-width:640px){.stage{padding:0}.device{width:100vw;height:100dvh;border-radius:0;box-shadow:none}}
+.rec .stage{display:block;padding:0;height:auto}.rec .pitch{display:none}.rec .device{width:390px;height:844px;border-radius:0;box-shadow:none;transform:scale(2);transform-origin:0 0}
+</style>
+<div class="stage">
+  <aside class="pitch">
+    <div class="wm"><i></i>viewfie</div>
+    <h1>See what the world is scrolling.</h1>
+    <p>Real phone screens, live. Someone types a message and deletes it. Someone drives to a date. Someone buys a one-way ticket.</p>
+    <p>Scroll with the wheel or the ↑ ↓ keys. Double-click to send a heart. Have a look at the Pulse tab.</p>
+    <ul>
+      <li><b>💬</b>Messages only when the streamer turns them on. Other people’s names, photos and messages are always blurred.</li>
+      <li><b>🔒</b>Payments, passwords and banking are always hidden.</li>
+      <li><b>📍</b>Only the city is shown. Destinations are hidden and the picture is delayed.</li>
+    </ul>
+    <p class="note">Demo with sample content, set in Zurich. The screens are recreated, not from real people.</p>
+  </aside>
+
+  <main class="device" id="device">
+
+<style>
+.top{position:absolute;left:0;right:0;top:0;height:52px;z-index:8;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 12px;background:#000}
+.cred{justify-self:start;display:flex;gap:5px;align-items:center;background:#1c1c1e;border-radius:999px;padding:5px 11px 5px 9px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+.cred svg{width:13px;height:13px;fill:var(--lime)}
+.sw2{display:flex;gap:20px;font-weight:800;font-size:16px}
+.sw2 button{color:#8e8e93;padding:7px 0;position:relative}
+.sw2 button.on{color:#fff}
+.sw2 button.on::after{content:"";position:absolute;left:25%;right:25%;bottom:0;height:3px;border-radius:2px;background:#fff}
+.demo{justify-self:end;font-size:10px;font-weight:900;color:#000;background:var(--lime);border-radius:6px;padding:3px 7px;letter-spacing:.3px}
+.feed{position:absolute;left:0;right:0;top:0;bottom:58px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
+.feed::-webkit-scrollbar{display:none}
+.st{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#0b0b0d;cursor:pointer}
+.scene{position:absolute;z-index:0;left:0;right:0;top:52px;bottom:0;overflow:hidden;font-family:var(--sys);color:#111;background:#fff;line-height:1.3}
+.backsoon{position:absolute;left:0;right:0;top:52px;bottom:0;background:#000;display:grid;place-items:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.st.hidden .backsoon{opacity:1}
+.backsoon b{display:block;color:var(--lime);font-size:36px;font-weight:900;letter-spacing:-1px}
+.backsoon small{display:block;color:var(--muted);font-size:18px;margin-top:2px}
+.backsoon p{margin:18px 40px 0;font-size:14px;color:#d1d1d6;font-weight:600}
+.scrim{position:absolute;left:0;right:0;bottom:0;height:44%;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.88),rgba(0,0,0,.6) 40%,rgba(0,0,0,0))}
+.rail{position:absolute;right:4px;bottom:16px;display:flex;flex-direction:column;align-items:center;gap:10px;z-index:3}
+.rb{display:flex;flex-direction:column;align-items:center;gap:1px;width:58px;font-size:12px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.rb .ic{width:46px;height:46px;display:grid;place-items:center;font-size:29px;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5));transition:transform .15s}
+.rb:active .ic{transform:scale(.88)}
+.rb svg{width:36px;height:36px;fill:#fff}
+.rb.liked svg{fill:var(--live)}
+.cap{position:absolute;left:14px;right:72px;bottom:18px;z-index:3;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.who{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
+.live{display:inline-flex;align-items:center;gap:5px;background:var(--live);border-radius:6px;padding:2px 7px;font-size:11px;font-weight:900;letter-spacing:.3px;text-shadow:none}
+.live::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+.ttl{font-size:17px;font-weight:800;line-height:1.25;margin:7px 0 8px;text-wrap:balance}
+.act{display:inline-block;color:#000;background:var(--lime);border-radius:999px;padding:5px 11px;font-size:13.5px;font-weight:800;text-shadow:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .2s;transform-origin:left center}
+.act.bump{transform:scale(1.07)}
+.meta{font-size:13px;color:#d1d1d6;font-weight:600;margin-top:7px;font-variant-numeric:tabular-nums}
+.prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.16);z-index:3}
+.prog i{display:block;height:100%;width:0;background:var(--lime)}
+.fx{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.fl{position:absolute;right:22px;bottom:300px;font-size:25px;animation:rise 2.6s ease-out forwards}
+@keyframes rise{0%{transform:translate(0,0) scale(.4);opacity:0}12%{opacity:1;transform:translate(0,-18px) scale(1)}100%{transform:translate(var(--dx),-250px) scale(1.15);opacity:0}}
+.burst{position:absolute;font-size:100px;animation:pop .9s ease-out forwards}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.2) rotate(-14deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15) rotate(8deg);opacity:1}100%{transform:translate(-50%,-130%) scale(1);opacity:0}}
+.toast{position:absolute;left:12px;bottom:172px;z-index:4;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;pointer-events:none;animation:tin 3s forwards}
+@keyframes tin{0%{opacity:0;transform:translateY(8px)}10%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+.tap{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(120,120,128,.35);border:2px solid rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.15);pointer-events:none;animation:tapk .55s ease-out forwards;z-index:20}
+@keyframes tapk{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.35);opacity:0}}
+.caret{display:inline-block;width:2px;height:1.15em;background:#0A84FF;margin-left:1px;vertical-align:-3px;animation:blink 1s steps(1) infinite}
+.hint{position:absolute;left:0;right:0;bottom:250px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;transition:opacity .4s;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.hint svg{width:46px;height:46px;stroke:#fff;fill:none;stroke-width:3;animation:up 1.2s ease-in-out infinite}
+.hint small{font-weight:600;color:#d1d1d6;font-size:12px}
+@keyframes up{50%{transform:translateY(-14px)}}
+.nav{position:absolute;left:0;right:0;bottom:0;height:58px;background:#000;border-top:1px solid #1c1c1e;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;z-index:10}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;color:#8e8e93}
+.nav button.on{color:#fff}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav .go{width:52px;height:34px;border-radius:11px;background:var(--lime);display:grid;place-items:center}
+.nav .go svg{stroke:#000}
+</style>
+    <div class="top">
+      <button class="cred" id="cred" aria-label="Credits"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span id="credN">41</span></button>
+      <div class="sw2"><button id="tPulse">Pulse</button><button id="tFeed" class="on">For you</button></div>
+      <span class="demo">DEMO</span>
+    </div>
+    <div class="feed" id="feed"></div>
+    <div class="hint" id="hint"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg>Swipe up<small>demo with sample content</small></div>
+
+<style>
+.pulse{position:absolute;left:0;right:0;top:52px;bottom:58px;background:#000;z-index:7;overflow-y:auto;padding:14px 16px 28px;transform:translateY(102%);transition:transform .35s cubic-bezier(.2,.8,.2,1);scrollbar-width:none}
+.pulse::-webkit-scrollbar{display:none}
+.pulse.open{transform:none}
+.pulse h2{font-size:30px;font-weight:900;letter-spacing:-1px;margin:0;line-height:1.1}
+.pz-sub{color:var(--muted);font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px;margin-top:4px}
+.pz-sub i{width:8px;height:8px;border-radius:50%;background:var(--live);animation:blink 1.2s infinite}
+.pz-nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 6px}
+.pz-n{background:#141416;border-radius:18px;padding:13px 14px}
+.pz-n b{display:block;font-size:27px;font-weight:900;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.pz-n small{color:var(--muted);font-weight:600;font-size:13px}
+.pz-h{margin:22px 0 10px;font-weight:900;font-size:18px;letter-spacing:-.3px}
+.pz-h small{display:block;font-weight:600;font-size:12px;color:var(--muted);letter-spacing:0}
+.bar{display:grid;grid-template-columns:26px minmax(0,1fr) 42px;align-items:center;gap:9px;margin:10px 0}
+.bar .lb{font-size:14px;font-weight:700;margin-bottom:5px}
+.bar .tr{height:9px;border-radius:5px;background:#1c1c1e;overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:5px;background:var(--lime);transition:width 1.4s ease}
+.bar .pc{text-align:right;font-variant-numeric:tabular-nums;color:#d1d1d6;font-weight:700;font-size:14px}
+.hot{display:flex;gap:12px;align-items:center;background:#141416;border-radius:16px;padding:10px;margin-bottom:8px;width:100%;text-align:left}
+.hot .em{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;font-size:24px;flex:none}
+.hot b{display:block;font-size:14px;line-height:1.25;font-weight:800}
+.hot small{color:var(--muted);font-size:12px;font-weight:600}
+.hot .up{color:var(--lime)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:#1c1c1e;border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;transition:background .4s,color .4s}
+.chips span.new{background:var(--lime);color:#000}
+.sheet{position:absolute;left:0;right:0;bottom:58px;z-index:9;background:#141416;border-radius:24px 24px 0 0;padding:10px 18px 20px;transform:translateY(110%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:0 -20px 40px rgba(0,0,0,.5)}
+.sheet.open{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:#3a3a3c;margin:0 auto 12px}
+.sheet h3{margin:0 0 4px;font-size:22px;font-weight:900;letter-spacing:-.5px}
+.sheet .sub{color:var(--muted);font-size:13px;margin:0 0 8px}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #222;width:100%;text-align:left;font-weight:700}
+.tg small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+.nw{font-size:10px;font-weight:900;background:var(--live);border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.sw{flex:none;width:46px;height:28px;border-radius:14px;background:#3a3a3c;position:relative;transition:background .2s}
+.sw.on{background:var(--lime)}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on::after{left:21px;background:#000}
+.msgnote{font-size:12.5px;color:#d1d1d6;background:#1f1f22;border-radius:12px;padding:9px 11px;margin-top:10px;display:none}
+.msgnote.show{display:block}
+.golive{margin-top:14px;width:100%;height:50px;border-radius:999px;background:var(--lime);color:#000;font-weight:900;font-size:16px}
+</style>
+    <section class="pulse" id="pulse" aria-label="Pulse">
+      <h2>What Zurich is doing right now</h2>
+      <div class="pz-sub"><i></i>live · updates every few seconds</div>
+      <div class="pz-nums">
+        <div class="pz-n"><b id="pzLive">1’184</b><small>people streaming</small></div>
+        <div class="pz-n"><b id="pzWatch">14’902</b><small>people watching</small></div>
+      </div>
+      <div class="pz-h">What’s on people’s screens<small>from the filter that recognises each app</small></div>
+      <div id="pzBars"></div>
+      <div class="pz-h">Hot right now<small>fastest-growing streams</small></div>
+      <div id="pzHot"></div>
+      <div class="pz-h">What people are typing<small>from public streams, last hour</small></div>
+      <div class="chips" id="pzChips"></div>
+    </section>
+
+    <section class="sheet" id="sheet" aria-label="Go live">
+      <div class="grab"></div>
+      <h3>What will viewers see?</h3>
+      <p class="sub">You decide. Change it any time.</p>
+      <div id="tgs"></div>
+      <div class="msgnote" id="msgnote">💬 Viewers see what you type. Other people’s names, photos, numbers and messages are always blurred.</div>
+      <button class="golive" id="golive">Go live</button>
+    </section>
+
+    <nav class="nav">
+      <button class="on" id="nHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+      <button id="nPulse"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Pulse</button>
+      <button id="nGo"><span class="go"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg></span></button>
+      <button id="nWallet"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Wallet</button>
+      <button id="nMe"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Me</button>
+    </nav>
+  </main>
+</div>
+
+<style>
+/* ---------- screen: navigation ---------- */
+.m{position:absolute;inset:0;background:#F2EFE9}
+.m svg.mw{position:absolute;inset:0;width:100%;height:100%}
+.m-ban{position:absolute;left:10px;right:10px;top:10px;background:#0E6B4F;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.m-ban svg{width:42px;height:42px;flex:none;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.m-ban b{display:block;font-size:27px;font-weight:700;letter-spacing:-.5px;line-height:1.05}
+.m-ban span{display:block;font-size:17px;font-weight:600}
+.m-then{position:absolute;left:22px;top:84px;background:#0A5740;color:#fff;border-radius:0 0 12px 12px;padding:6px 12px 5px;font-size:14px;font-weight:600;display:flex;gap:6px;align-items:center}
+.m-then svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.m-eta{position:absolute;right:12px;top:92px;background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;color:#3c4043;box-shadow:0 2px 10px rgba(0,0,0,.18);font-variant-numeric:tabular-nums}
+.m-eta b{color:#188038}
+.m-spd{position:absolute;right:12px;top:134px;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);display:grid;place-items:center;text-align:center;line-height:1;color:#202124}
+.m-spd b{font-size:19px;display:block;font-variant-numeric:tabular-nums}
+.m-spd small{font-size:9px;color:#5f6368}
+</style>
+<style>
+/* ---------- screen: chat ---------- */
+.c{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff}
+.c-head{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #eee;background:#F9F9F9}
+.c-back{font-size:34px;color:#0A84FF;line-height:1;margin-top:-5px}
+.av{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f8c9a0,#c2887a 60%,#6d4c41);filter:blur(4px)}
+.nm{font-weight:700;font-size:16px}
+.c-who{flex:1}
+.c-who small{display:block;color:#34c759;font-size:12px}
+.c-ic svg{width:24px;height:24px;stroke:#0A84FF;fill:none;stroke-width:2}
+.priv{position:relative;display:inline-block}
+.priv .pv{filter:blur(6px);-webkit-user-select:none;user-select:none}
+.priv i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;color:#48484a;white-space:nowrap}
+.c-body{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;padding:10px 12px;overflow:hidden}
+.msg{max-width:78%;padding:8px 13px;border-radius:19px;font-size:16px;line-height:1.3;animation:min .25s ease-out}
+.msg.out{align-self:flex-end;background:#0A84FF;color:#fff;border-bottom-right-radius:6px}
+.msg.in{align-self:flex-start;background:#E9E9EB;color:#111;border-bottom-left-radius:6px}
+.sep{align-self:center;font-size:12px;color:#8e8e93;margin:8px 0 4px}
+.st8{align-self:flex-end;font-size:11px;color:#8e8e93;margin:-1px 4px 0}
+.typing{display:flex;gap:4px;padding:13px 14px}
+.typing b{width:8px;height:8px;border-radius:50%;background:#8e8e93;animation:dot 1s infinite}
+.typing b:nth-child(2){animation-delay:.15s}.typing b:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+@keyframes min{from{transform:translateY(10px) scale(.96);opacity:0}}
+.c-bar{display:flex;align-items:center;gap:8px;padding:7px 10px;border-top:1px solid #eee;background:#F9F9F9}
+.c-plus{width:30px;height:30px;border-radius:50%;background:#E5E5EA;display:grid;place-items:center;color:#8e8e93;font-size:22px;line-height:1}
+.c-field{flex:1;min-height:36px;border:1px solid #d1d1d6;border-radius:18px;padding:7px 12px;font-size:16px;background:#fff}
+.c-ph{color:#aeaeb2}
+.c-send{width:32px;height:32px;border-radius:50%;background:#0A84FF;display:grid;place-items:center;transform:scale(0);transition:transform .15s;flex:none}
+.c-send.on{transform:scale(1)}
+.c-send svg{width:16px;height:16px;fill:#fff}
+.kb{background:#D1D3D9;padding:8px 3px 12px;display:flex;flex-direction:column;gap:10px}
+.kr{display:flex;justify-content:center;gap:5px}
+.k{flex:0 0 calc((100% - 50px)/10);height:41px;border-radius:5px;background:#fff;box-shadow:0 1px 0 #898a8d;display:grid;place-items:center;font-size:21px;color:#000;transition:transform .06s,background .06s}
+.k.w{flex-basis:calc((100% - 50px)/10*1.35);background:#ABB0BA;font-size:14px}
+.k.sp{flex:1 1 auto;max-width:50%;font-size:15px}
+.k.down{background:#BFC3CB;transform:translateY(-3px) scale(1.12)}
+</style>
+<style>
+/* ---------- screen: search ---------- */
+.q{position:absolute;inset:0;background:#fff;color:#202124}
+.q-top{padding:10px 12px 8px;background:#fff;position:relative;z-index:2;border-bottom:1px solid transparent;transition:border-color .2s}
+.q.res .q-top{border-color:#ebebeb}
+.q-field{display:flex;align-items:center;gap:10px;height:48px;border-radius:24px;background:#F1F3F4;padding:0 14px;font-size:17px}
+.q-field>svg{width:20px;height:20px;flex:none;stroke:#5f6368;fill:none;stroke-width:2.2}
+.q-tx{flex:1;white-space:nowrap;overflow:hidden;display:flex;align-items:center}
+.q-ph{color:#80868b}
+.q-home{padding:84px 22px 0;text-align:center;transition:opacity .2s}
+.q-logo{font-size:46px;font-weight:800;letter-spacing:-2px;color:#202124}
+.q-logo i{display:inline-block;width:14px;height:14px;border-radius:50%;background:#0B57D0;margin-left:3px}
+.q-home p{color:#5f6368;font-size:14px;margin:6px 0 18px}
+.q-tr{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.q-tr span{border:1px solid #dadce0;border-radius:999px;padding:7px 12px;font-size:14px;color:#3c4043}
+.q-sug div{display:flex;gap:14px;align-items:center;padding:12px 18px;font-size:16px;color:#202124;white-space:nowrap;overflow:hidden}
+.q-sug svg{width:18px;height:18px;flex:none;stroke:#80868b;fill:none;stroke-width:2.2}
+.q-sug b{font-weight:700}
+.q-res{position:absolute;left:0;right:0;top:66px;bottom:0;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .25s}
+.q.res .q-res{opacity:1}
+.q.res .q-home,.q.res .q-sug{display:none}
+.q.ty .q-home{display:none}
+.q-in{padding:8px 14px 60px;transition:transform 1.8s cubic-bezier(.35,.1,.2,1)}
+.q-tabs{display:flex;gap:18px;font-size:14px;color:#5f6368;padding:2px 2px 10px}
+.q-tabs b{color:#0B57D0;border-bottom:3px solid #0B57D0;padding-bottom:6px}
+.q-card{border:1px solid #e3e3e3;border-radius:18px;padding:14px 16px}
+.q-card small{color:#5f6368;font-size:13px}
+.q-big{font-size:38px;font-weight:800;letter-spacing:-1.2px;margin:4px 0 0}
+.q-rng{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,#cfe0fc,#0B57D0);margin:16px 0 6px}
+.q-rng i{position:absolute;left:44%;top:-5px;width:4px;height:18px;border-radius:2px;background:#202124}
+.q-lbl{display:flex;justify-content:space-between;font-size:12px;color:#5f6368}
+.q-hist{display:flex;align-items:flex-end;gap:4px;height:58px;margin-top:14px}
+.q-hist i{flex:1;border-radius:3px 3px 0 0;background:#d2e3fc}
+.q-hist i.me{background:#0B57D0}
+.q-paa{margin-top:18px}
+.q-paa h4{margin:0 0 4px;font-size:18px;font-weight:600}
+.q-row{border-bottom:1px solid #ebebeb;padding:13px 2px;font-size:15.5px;display:flex;justify-content:space-between;gap:10px}
+.q-row::after{content:"⌄";color:#5f6368;font-size:18px;line-height:1}
+.q-ans{max-height:0;overflow:hidden;transition:max-height .5s;font-size:14.5px;color:#3c4043;line-height:1.45}
+.q-ans.open{max-height:140px;padding:10px 2px 12px}
+.q-ans b{background:#fef7c3}
+.q-r{margin-top:20px}
+.q-r small{display:block;color:#5f6368;font-size:12.5px}
+.q-r a{display:block;color:#1a0dab;font-size:18px;line-height:1.3;margin:3px 0;text-decoration:none}
+.q-r p{margin:0;color:#4d5156;font-size:14px;line-height:1.45}
+</style>
+<style>
+/* ---------- screen: flights ---------- */
+.f{position:absolute;inset:0;background:#F4F6FB;color:#1b1f2a}
+.f-v{position:absolute;inset:0;padding:14px 14px 0;opacity:0;transform:translateX(30px);transition:opacity .3s,transform .3s;pointer-events:none}
+.f[data-v=form] .f-form,.f[data-v=res] .f-res,.f[data-v=seat] .f-seat,.f[data-v=done] .f-done{opacity:1;transform:none}
+.f-h{font-size:28px;font-weight:800;letter-spacing:-.6px;margin:2px 0 12px}
+.f-tabs{display:flex;background:#E3E8F3;border-radius:12px;padding:3px;margin-bottom:12px}
+.f-tabs span{flex:1;text-align:center;padding:9px 0;border-radius:10px;font-size:14px;font-weight:700;color:#5b6475;transition:background .2s,color .2s}
+.f-tabs span.on{background:#fff;color:#0B57D0;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.f-card{background:#fff;border-radius:18px;box-shadow:0 2px 10px rgba(20,30,60,.07);overflow:hidden}
+.f-row{padding:11px 16px;border-bottom:1px solid #eef0f5}
+.f-row small{display:block;font-size:12px;color:#7a8396;font-weight:600}
+.f-row b{font-size:18px;font-weight:700;display:inline-flex;align-items:center;min-height:24px}
+.f-ph{color:#b0b6c3;font-weight:600}
+.f-two{display:grid;grid-template-columns:1fr 1fr}
+.f-two .f-row+.f-row{border-left:1px solid #eef0f5}
+.f-ret{transition:opacity .3s}
+.f-ret.off{opacity:.3;text-decoration:line-through}
+.f-sug{background:#fff;max-height:0;overflow:hidden;transition:max-height .25s}
+.f-sug.open{max-height:120px;border-bottom:1px solid #eef0f5}
+.f-sug div{padding:10px 16px;font-size:15px}
+.f-sug div small{color:#7a8396;display:block;font-size:12px}
+.f-go{margin-top:14px;width:100%;height:52px;border-radius:14px;background:#0B57D0;color:#fff;font-weight:800;font-size:17px;display:grid;place-items:center}
+.f-deal{margin-top:14px;background:#E8F0FE;border-radius:14px;padding:11px 14px;font-size:14px;color:#174ea6;font-weight:600}
+.f-rh{font-size:20px;font-weight:800;margin:2px 0 2px}
+.f-rs{font-size:13px;color:#7a8396;margin-bottom:10px}
+.f-days{display:flex;gap:6px;margin-bottom:12px}
+.f-days div{flex:1;background:#fff;border-radius:10px;padding:6px 0;text-align:center;font-size:11px;color:#7a8396;font-weight:600}
+.f-days div b{display:block;color:#1b1f2a;font-size:13px}
+.f-days div.on{background:#0B57D0;color:#cfe0fc}.f-days div.on b{color:#fff}
+.f-fl{background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:9px;box-shadow:0 2px 8px rgba(20,30,60,.06);transition:box-shadow .2s}
+.f-fl.sel{box-shadow:0 0 0 2px #0B57D0}
+.f-fl .l1{display:flex;justify-content:space-between;align-items:center}
+.f-fl .t{font-size:19px;font-weight:800;letter-spacing:-.3px}
+.f-fl .p{font-size:19px;font-weight:800;color:#0B57D0}
+.f-fl .l2{font-size:12.5px;color:#7a8396;margin-top:3px;display:flex;justify-content:space-between}
+.f-fl .al{display:inline-flex;align-items:center;gap:6px}
+.f-fl .al i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.f-tag{font-size:11px;font-weight:800;color:#188038;background:#e6f4ea;border-radius:6px;padding:2px 6px;margin-left:6px}
+.f-pl{background:#fff;border-radius:60px 60px 18px 18px;padding:26px 16px 12px;box-shadow:0 2px 10px rgba(20,30,60,.07)}
+.f-cols{display:grid;grid-template-columns:repeat(3,1fr) 22px repeat(3,1fr);gap:6px;text-align:center;font-size:11px;color:#7a8396;font-weight:700;margin-bottom:4px}
+.f-sr{display:grid;grid-template-columns:repeat(3,1fr) 22px repeat(3,1fr);gap:6px;margin-bottom:6px}
+.f-sr span{height:28px;border-radius:7px 7px 4px 4px;background:#DCE6F8;transition:background .2s,transform .2s}
+.f-sr span.x{background:#E7E9EE}
+.f-sr span.sel{background:#0B57D0;transform:scale(1.08)}
+.f-sr em{font-style:normal;font-size:11px;color:#7a8396;display:grid;place-items:center;font-weight:700}
+.f-leg{display:flex;gap:12px;font-size:12px;color:#5b6475;margin:10px 0}
+.f-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.f-pay{position:absolute;left:14px;right:14px;bottom:250px;background:#fff;border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 18px rgba(20,30,60,.12)}
+.f-pay small{display:block;font-size:12px;color:#7a8396}
+.f-pay b{font-size:16px}
+.f-pay span{background:#0B57D0;color:#fff;border-radius:12px;padding:10px 14px;font-weight:800;font-size:14px}
+.f-ok{width:64px;height:64px;border-radius:50%;background:#188038;display:grid;place-items:center;margin:26px auto 12px}
+.f-ok svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.f-done h3{text-align:center;font-size:24px;margin:0 0 4px}
+.f-done p{text-align:center;color:#5b6475;margin:0 0 16px;font-size:14px}
+.f-bp{background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 12px rgba(20,30,60,.08)}
+.f-bp .bpr{display:flex;justify-content:space-between;align-items:flex-end}
+.f-bp .bpr b{font-size:34px;font-weight:800;letter-spacing:-1px;display:block}
+.f-bp .bpr small{color:#7a8396;font-size:12px}
+.f-bp .pl{flex:1;text-align:center;color:#0B57D0;font-size:22px;padding-bottom:12px}
+.f-bp .d{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px dashed #d5dae5;margin-top:14px;padding-top:12px}
+.f-bp .d small{display:block;color:#7a8396;font-size:11px}
+.f-bp .d b{font-size:15px}
+.f-bp .ow{display:inline-block;margin-top:12px;font-size:12px;font-weight:800;color:#b3261e;background:#fce8e6;border-radius:6px;padding:3px 8px}
+</style>
+<style>
+/* ---------- screen: flat ---------- */
+.r{position:absolute;inset:0;background:#fff;color:#1d1d1f}
+.r-top{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:10px 12px}
+.r-top span{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 1px 6px rgba(0,0,0,.15);font-size:18px;transition:transform .2s}
+.r-top span svg{width:20px;height:20px;fill:none;stroke:#1d1d1f;stroke-width:2.2}
+.r-top .liked svg{fill:#E0245E;stroke:#E0245E}
+.r-top .liked{transform:scale(1.15)}
+.r-in{transition:transform 1.6s cubic-bezier(.35,.1,.2,1)}
+.r-gal{position:relative;height:270px;overflow:hidden;background:#eee}
+.r-sl{display:flex;height:100%;transition:transform .6s cubic-bezier(.3,.1,.2,1)}
+.r-sl svg{flex:0 0 100%;height:100%}
+.r-cnt{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px}
+.r-inf{padding:14px 16px 4px}
+.r-pr{font-size:30px;font-weight:800;letter-spacing:-.8px}
+.r-pm{color:#6e6e73;font-size:14px}
+.r-inf h3{margin:10px 0 2px;font-size:19px}
+.r-inf p{margin:0;color:#6e6e73;font-size:14px}
+.r-ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.r-ch span{background:#F2F2F7;border-radius:8px;padding:5px 9px;font-size:13px;font-weight:600}
+.r-calc{margin:16px 16px 0;border:1px solid #e5e5ea;border-radius:18px;padding:14px 16px}
+.r-calc h4{margin:0 0 10px;font-size:17px}
+.r-k{display:flex;justify-content:space-between;font-size:14px;color:#3a3a3c;margin-top:10px}
+.r-k b{font-variant-numeric:tabular-nums}
+.r-sld{position:relative;height:6px;border-radius:3px;background:#e5e5ea;margin:10px 0 4px}
+.r-sld i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#00866B}
+.r-sld em{position:absolute;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.3)}
+.r-res{margin-top:14px;background:#E6F4F0;border-radius:14px;padding:12px 14px}
+.r-res small{color:#00664f;font-weight:600;font-size:13px}
+.r-rate{font-size:32px;font-weight:800;letter-spacing:-1px;color:#00664f;font-variant-numeric:tabular-nums}
+.r-cta{margin:14px 16px 0;height:50px;border-radius:14px;background:#00866B;color:#fff;font-weight:800;display:grid;place-items:center}
+.r-toast{position:absolute;left:50%;top:60px;transform:translate(-50%,-10px);background:#1d1d1f;color:#fff;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s,transform .2s;z-index:3;white-space:nowrap}
+.r-toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+
+<script>
+{
+if (/[?&]rec\b/.test(location.search)) document.documentElement.classList.add('rec');
+const STOP = Symbol('stop');
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const pl = (n) => Math.round(n).toLocaleString('de-CH').replace(/ /g, ' ');
+const fmt = (n) => (n >= 10000 ? (n / 1000).toFixed(1).replace('.0', '') + 'K' : pl(n));
+const zl = (n) => 'CHF ' + pl(n);
+
+// A scene script that runs in a loop while its stream is on screen, and stops cleanly when swiped away.
+function loop(body) {
+  let gen = 0, on = false;
+  return {
+    start() {
+      if (on) return;
+      on = true;
+      const my = ++gen;
+      const live = () => on && gen === my;
+      const ctx = { live, wait: (ms) => new Promise((res, rej) => setTimeout(() => (live() ? res() : rej(STOP)), ms)) };
+      (async () => { try { while (live()) await body(ctx); } catch (e) { if (e !== STOP) console.error(e); } })();
+    },
+    stop() { on = false; },
+  };
+}
+async function type(ctx, el, text, cb, min = 60, max = 150) {
+  for (const ch of [...text]) {
+    el.textContent += ch;
+    cb && cb(ch);
+    await ctx.wait(rnd(min, max) + (ch === ' ' ? 50 : 0) + (/[,.?!]/.test(ch) ? 180 : 0));
+  }
+}
+async function erase(ctx, el, n, ms, cb) {
+  for (let i = 0; i < n; i++) {
+    const a = [...el.textContent]; a.pop(); el.textContent = a.join('');
+    cb && cb('⌫');
+    await ctx.wait(ms);
+  }
+}
+function tap(root, el) {
+  const a = root.getBoundingClientRect(), b = el.getBoundingClientRect(), k = a.width / root.offsetWidth || 1;
+  const d = document.createElement('div');
+  d.className = 'tap';
+  d.style.left = (b.left - a.left + b.width / 2) / k + 'px';
+  d.style.top = (b.top - a.top + b.height / 2) / k + 'px';
+  root.append(d);
+  setTimeout(() => d.remove(), 600);
+}
+
+// ============ navigation ============
+const MAP = (() => {
+  let seed = 11;
+  const R = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const XS = [-500, 60, 260, 390, 520, 660, 800, 940, 1080, 1200, 1500];
+  const YS = [-500, 120, 300, 520, 680, 820, 980, 1120, 1350, 1520, 1700, 1900, 2050, 2250, 2700];
+  let o = '<rect x="-900" y="-900" width="3400" height="4400" fill="#F2EFE9"/>';
+  for (let i = 0; i < XS.length - 1; i++) for (let j = 0; j < YS.length - 1; j++) {
+    const x0 = XS[i] + 15, x1 = XS[i + 1] - 15, y0 = YS[j] + 15, y1 = YS[j + 1] - 15;
+    if ((i === 2 || i === 3) && (j === 6 || j === 7)) continue;
+    if ((i === 5 || i === 6) && j === 2) continue;
+    o += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="7" fill="#E8E4DC"/>`;
+    const cols = Math.max(1, Math.round((x1 - x0) / 64)), rows = Math.max(1, Math.round((y1 - y0) / 74));
+    const cw = (x1 - x0) / cols, rh = (y1 - y0) / rows;
+    for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+      if (R() < 0.12) continue;
+      const p = 4 + R() * 7;
+      o += `<rect x="${(x0 + c * cw + p).toFixed(0)}" y="${(y0 + r * rh + p).toFixed(0)}" width="${(cw - 2 * p).toFixed(0)}" height="${(rh - 2 * p).toFixed(0)}" rx="3" fill="${R() < 0.2 ? '#D6D0C4' : '#DDD7CC'}"/>`;
+    }
+  }
+  // Lindenhof
+  o += '<rect x="675" y="315" width="250" height="190" rx="12" fill="#CDE5B5"/>';
+  for (let k = 0; k < 26; k++) o += `<circle cx="${(690 + R() * 220).toFixed(0)}" cy="${(330 + R() * 160).toFixed(0)}" r="${(7 + R() * 9).toFixed(0)}" fill="#B6D896"/>`;
+  o += '<circle cx="800" cy="410" r="14" fill="#AAD3EF" stroke="#fff" stroke-width="3"/>';
+  // Pestalozzi-Park
+  o += '<rect x="275" y="995" width="230" height="340" rx="10" fill="#CDE5B5"/>';
+  for (let k = 0; k < 22; k++) o += `<circle cx="${(295 + R() * 190).toFixed(0)}" cy="${(1015 + R() * 300).toFixed(0)}" r="${(7 + R() * 9).toFixed(0)}" fill="#B6D896"/>`;
+  // streets
+  const minorV = [[60], [260], [390, [[-500, 980], [1350, 2700]]], [660], [1080], [1200, [[-500, 1500]]]];
+  const minorH = [[120, [[-500, 770], [905, 1500]]], [300], [520, [[-500, 770], [905, 1500]]], [680, [[-500, 770], [905, 1500]]], [980, [[-500, 770], [905, 1500]]], [1120, [[-500, 260], [520, 770], [905, 1500]]], [1520], [1700, [[-500, 770], [905, 1500]]], [1900, [[-500, 770], [905, 1500]]], [2050], [2250, [[-500, 770], [905, 1500]]]];
+  const seg = (v, x, a, b, w, col) => (v ? `<line x1="${x}" y1="${a}" x2="${x}" y2="${b}"` : `<line x1="${a}" y1="${x}" x2="${b}" y2="${x}"`) + ` stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+  let cas = '', fil = '';
+  const add = (v, x, parts, w, c1, c2) => (parts || [[-500, v ? 2700 : 1500]]).forEach(([a, b]) => { cas += seg(v, x, a, b, w + 6, c1); fil += seg(v, x, a, b, w, c2); });
+  minorV.forEach(([x, p]) => add(true, x, p, 15, '#D7D1C5', '#fff'));
+  minorH.forEach(([y, p]) => add(false, y, p, 15, '#D7D1C5', '#fff'));
+  add(true, 520, null, 26, '#E7C46A', '#FDE7A2');
+  add(true, 940, null, 24, '#E7C46A', '#FDE7A2');
+  add(false, 820, [[-500, 1500]], 24, '#E7C46A', '#FDE7A2');
+  add(false, 1350, [[-500, 1500]], 30, '#E0B550', '#FCD97E');
+  o += '<path d="M800 -700 C770 200 845 600 790 1000 S860 1700 805 2300 L800 3000 L898 3000 C905 2400 880 1800 900 1300 S845 400 892 -700Z" fill="#AAD3EF"/>';
+  o += cas + fil;
+  o += '<path class="rt-o" d="M520 2060 L520 860 Q520 820 560 820 L900 820 Q940 820 940 780 L940 418" fill="none" stroke="#1557B0" stroke-width="22" stroke-linejoin="round"/>';
+  o += '<path class="rt" id="mroute" d="M520 2060 L520 860 Q520 820 560 820 L900 820 Q940 820 940 780 L940 418" fill="none" stroke="#3B82F6" stroke-width="14" stroke-linejoin="round"/>';
+  const lab = (x, y, t, rot = 0, s = 19, c = '#5F6368', st = '') => `<text x="${x}" y="${y}" transform="rotate(${rot} ${x} ${y})" font-size="${s}" text-anchor="middle" dominant-baseline="central" fill="${c}" stroke="#fff" stroke-width="5" paint-order="stroke" font-weight="600" ${st}>${t}</text>`;
+  o += lab(520, 1620, 'Löwenstrasse', -90) + lab(940, 1040, 'Limmatquai', -90) + lab(680, 820, 'Uraniastrasse') + lab(640, 1350, 'Sihlstrasse') + lab(320, 520, 'Usteristrasse');
+  o += lab(260, 1640, 'Talstrasse', -90, 17) + lab(720, 460, 'Lindenhof', 0, 18, '#3E7B32') + lab(390, 1165, 'Pestalozzi-Park', 0, 17, '#3E7B32') + lab(1080, 1500, 'Niederdorfstrasse', -90, 16) + lab(1200, 600, 'Hirschengraben', -90, 16) + lab(848, 1600, 'Limmat', -88, 26, '#4A7FB0', 'font-style="italic"');
+  o += '<g transform="translate(548 850)"><circle r="16" fill="#fff" stroke="#dadce0"/><text y="1" font-size="17" text-anchor="middle" dominant-baseline="central">🚋</text></g>';
+  o += '<g transform="translate(940 412)"><path d="M0 0 C-14 -18 -19 -27 -19 -36 A19 19 0 1 1 19 -36 C19 -27 14 -18 0 0Z" fill="#EA4335"/><circle cy="-36" r="7" fill="#fff"/></g>';
+  o += '<g transform="translate(940 330)"><rect x="-112" y="-19" width="224" height="38" rx="19" fill="#fff" stroke="#dadce0"/><text font-size="17" font-weight="700" fill="#3c4043" text-anchor="middle" dominant-baseline="central">🔒 destination hidden</text></g>';
+  return o;
+})();
+const ICON = {
+  r: '<path d="M12 38V22a7 7 0 0 1 7-7h15M27 8l7 7-7 7"/>',
+  l: '<path d="M30 38V22a7 7 0 0 0-7-7H8M15 8l-7 7 7 7"/>',
+  f: '<path d="M12 40V7M12 9h20l-5 7 5 7H12"/>',
+};
+
+function sceneMap(root, api) {
+  root.style.background = '#F2EFE9';
+  root.innerHTML = `<div class="m"><svg class="mw"><g class="w">${MAP}</g>
+      <g class="me"><circle r="30" fill="rgba(59,130,246,.18)"/><circle r="17" fill="#fff" stroke="rgba(0,0,0,.12)"/><path d="M0 -12 L9 9 L0 4 L-9 9Z" fill="#1A73E8"/></g></svg>
+    <div class="m-ban"><svg viewBox="0 0 42 42"></svg><div><b class="m-d">350 m</b><span class="m-s">Uraniastrasse</span></div></div>
+    <div class="m-then">Then <svg viewBox="0 0 42 42"></svg></div>
+    <div class="m-eta"></div>
+    <div class="m-spd"><div><b>38</b><small>km/h</small></div></div></div>`;
+  const svg = $('svg.mw', root), w = $('.w', root), me = $('.me', root), path = $('#mroute', root), routes = $$('.rt,.rt-o', root);
+  const banIc = $('.m-ban svg', root), banD = $('.m-d', root), banS = $('.m-s', root), then = $('.m-then', root), thenIc = $('.m-then svg', root), eta = $('.m-eta', root), spd = $('.m-spd b', root);
+  const total = path.getTotalLength();
+  const turns = [
+    { at: 1231, d: 'r', st: 'Turn right onto Uraniastrasse', act: '🧭 Turns onto Uraniastrasse' },
+    { at: 1633, d: 'l', st: 'Turn left onto Limmatquai', act: '🧭 Over the Limmat. Final stretch. Nervous?' },
+    { at: total, d: 'f', st: 'Destination on the right', act: '🏁 Almost there' },
+  ];
+  let pos = 0, last = 0, raf = 0, head = -90, arrived = 0, shownIc = '', shownThen = '', lastUi = 0;
+  function frame(t) {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+    let f = 1;
+    if (arrived) { if (t - arrived > 3800) { pos = 0; arrived = 0; head = -90; api.activity('🧭 Driving to a date · destination hidden'); } }
+    else {
+      const near = Math.min(Math.abs(turns[0].at - pos), Math.abs(turns[1].at - pos));
+      f = near < 95 ? 0.4 + 0.6 * (near / 95) : 1;
+      pos += 58 * f * dt;
+      if (pos >= total) { pos = total; arrived = t; api.activity('🏁 Arrived! Now the hard part'); }
+    }
+    const W = svg.clientWidth, H = svg.clientHeight, S = 0.64;
+    const p = path.getPointAtLength(pos), a = path.getPointAtLength(Math.max(0, pos - 5)), b = path.getPointAtLength(Math.min(total, pos + 5));
+    const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+    let diff = ((ang - head + 540) % 360) - 180;
+    head += diff * Math.min(1, dt * 7);
+    w.setAttribute('transform', `translate(${(W / 2 - p.x * S).toFixed(1)} ${(H * 0.6 - p.y * S).toFixed(1)}) scale(${S})`);
+    me.setAttribute('transform', `translate(${W / 2} ${H * 0.6}) rotate(${(head + 90).toFixed(1)})`);
+    routes.forEach((r) => (r.style.strokeDasharray = `0 ${pos.toFixed(1)} ${total}`));
+    if (t - lastUi > 150) {
+      lastUi = t;
+      const i = turns.findIndex((x) => x.at > pos + 0.5);
+      const nx = turns[i === -1 ? 2 : i];
+      const m = Math.max(0, (nx.at - pos) * 2);
+      const ic = arrived ? 'f' : nx.d;
+      if (ic !== shownIc) { banIc.innerHTML = ICON[ic]; shownIc = ic; }
+      banD.textContent = arrived ? 'You have arrived' : m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m / 10) * 10 + ' m';
+      banS.textContent = arrived ? '' : nx.st;
+      const after = turns[(i === -1 ? 2 : i) + 1];
+      const thenKey = after && !arrived ? after.d : '';
+      if (thenKey !== shownThen) { shownThen = thenKey; then.style.display = thenKey ? '' : 'none'; thenIc.innerHTML = thenKey ? ICON[thenKey] : ''; }
+      const rem = (total - pos) * 2, min = Math.max(1, Math.ceil(rem / 430));
+      eta.innerHTML = arrived ? '<b>Arrived</b> · 19:41' : `<b>${min} min</b> · ${(rem / 1000).toFixed(1)} km · 19:41`;
+      spd.textContent = arrived ? '0' : Math.round(14 + 30 * f + rnd(-2, 2));
+      if (!arrived && i >= 0 && pos > (turns[i - 1]?.at ?? -1) && turns[i - 1] && api.lastAct !== turns[i - 1].act) api.activity(turns[i - 1].act);
+    }
+  }
+  return {
+    start() { last = 0; api.activity('🧭 Driving to a date · destination hidden'); raf = requestAnimationFrame(frame); },
+    stop() { cancelAnimationFrame(raf); },
+  };
+}
+
+// ============ chat ============
+function sceneChat(root, api) {
+  const rows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+  root.innerHTML = `<div class="c">
+    <div class="c-head"><span class="c-back">‹</span><div class="av"></div>
+      <div class="c-who"><span class="priv nm"><span class="pv">Lea Meier</span><i>🔒 hidden</i></span><small>active now</small></div>
+      <span class="c-ic"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span></div>
+    <div class="c-body"></div>
+    <div class="c-bar"><span class="c-plus">+</span><div class="c-field"><span class="c-tx"></span><span class="caret"></span><span class="c-ph">Message</span></div><span class="c-send"><svg viewBox="0 0 24 24"><path d="M12 4l7 7h-5v9h-4v-9H5z"/></svg></span></div>
+    <div class="kb">
+      ${rows.map((r, i) => `<div class="kr">${i === 2 ? '<span class="k w">⇧</span>' : ''}${[...r].map((c) => `<span class="k" data-k="${c}">${c}</span>`).join('')}${i === 2 ? '<span class="k w" data-k="del">⌫</span>' : ''}</div>`).join('')}
+      <div class="kr"><span class="k w">123</span><span class="k w" data-k="emoji">🙂</span><span class="k sp" data-k="space">space</span><span class="k w">↵</span></div>
+    </div></div>`;
+  const body = $('.c-body', root), tx = $('.c-tx', root), ph = $('.c-ph', root), send = $('.c-send', root);
+  const keys = Object.fromEntries($$('.k[data-k]', root).map((k) => [k.dataset.k, k]));
+  const field = () => { ph.style.display = tx.textContent ? 'none' : ''; send.classList.toggle('on', !!tx.textContent); };
+  const key = (ch) => {
+    const base = ch === ' ' ? 'space' : ch === '⌫' ? 'del' : ch.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace('ł', 'l');
+    const k = keys[base] || (/\p{Extended_Pictographic}/u.test(ch) ? keys.emoji : null);
+    if (k) { k.classList.add('down'); setTimeout(() => k.classList.remove('down'), 120); }
+    field();
+  };
+  const add = (html) => { body.insertAdjacentHTML('beforeend', html); while (body.children.length > 14) body.firstElementChild.remove(); };
+  const out = (t) => add(`<div class="msg out">${esc(t)}</div>`);
+  const inn = (t) => add(`<div class="msg in priv"><span class="pv">${esc(t)}</span><i>🔒 hidden by Viewfie</i></div>`);
+  const sendNow = async (ctx) => {
+    tap(root, send); await ctx.wait(120);
+    $$('.st8', body).forEach((e) => e.remove());
+    out(tx.textContent); tx.textContent = ''; field();
+    add('<div class="st8">Delivered</div>');
+  };
+  const typing = async (ctx, ms) => { add('<div class="msg in typing"><b></b><b></b><b></b></div>'); await ctx.wait(ms); $('.typing', body)?.remove(); };
+  return loop(async (ctx) => {
+    body.innerHTML = ''; tx.textContent = ''; field();
+    add('<div class="sep">12 Mar 2023, 22:31</div>');
+    out('Will you be at the airport tomorrow?');
+    inn('I can’t. You know it’s easier this way');
+    out('I know');
+    out('Text me when you land?');
+    add('<div class="sep">12 Mar 2023, 23:48</div>');
+    inn('Thanks for everything. I’ll write from Berlin, promise');
+    out('Take care 🙂 Good luck out there');
+    add('<div class="sep">Today, 21:14</div>');
+    api.activity('👀 Opens a chat from 3 years ago');
+    await ctx.wait(2000);
+    api.activity('✍️ Typing…');
+    await type(ctx, tx, 'Hey, it’s been a while…', key);
+    await ctx.wait(1500);
+    api.activity('⌫ Deletes all of it');
+    await erase(ctx, tx, [...tx.textContent].length, 32, key);
+    await ctx.wait(1100);
+    api.activity('✍️ Tries again…');
+    await type(ctx, tx, 'Hi! I heard you’re back in Zurich?', key);
+    await ctx.wait(1200);
+    api.activity('🤔 Emoji or no emoji?');
+    await erase(ctx, tx, 1, 160, key);
+    await ctx.wait(500);
+    await type(ctx, tx, ' 🙂', key, 200, 260);
+    await ctx.wait(900);
+    await sendNow(ctx);
+    api.activity('😬 Sent. No going back');
+    await ctx.wait(2300);
+    $('.st8', body).textContent = 'Seen 21:15';
+    api.activity('👀 She’s seen it!');
+    await ctx.wait(1300);
+    api.activity('✍️ She’s typing…');
+    await typing(ctx, 2800);
+    $$('.st8', body).forEach((e) => e.remove());
+    inn('Yes!! Since last week. How did you know? 😄');
+    api.activity('📩 She replied! Two exclamation marks');
+    await ctx.wait(2200);
+    api.activity('✍️ Typing. Faster this time');
+    await type(ctx, tx, 'Small world 😄 Coffee on Saturday?', key, 45, 110);
+    await ctx.wait(500);
+    await sendNow(ctx);
+    api.activity('🤞 Waiting for her answer');
+    await ctx.wait(1600);
+    await typing(ctx, 2400);
+    $$('.st8', body).forEach((e) => e.remove());
+    inn('I’d love that ☕ 11:00, the café by the square?');
+    api.activity('🎉 It’s a date. Saturday!');
+    await ctx.wait(1400);
+    await type(ctx, tx, 'Deal. See you Saturday!', key, 50, 100);
+    await ctx.wait(300);
+    await sendNow(ctx);
+    await ctx.wait(4200);
+  });
+}
+
+// ============ search ============
+const POOL = [
+  'how to ask for a raise', 'how to ask for a raise email', 'how to ask for a raise example', 'how to ask for a raise after one year',
+  'how to ask for a raise without getting fired', 'how to ask for a raise when underpaid', 'how to tell my boss i am quitting', 'how to calm down before a meeting',
+  'product manager salary zurich 2026', 'product manager salary zurich', 'product manager salary', 'product manager salary switzerland', 'what do my friends earn',
+  'average salary switzerland 2026', 'how much of a raise to ask for',
+];
+function sceneSearch(root, api) {
+  const lens = '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+  const hist = [3, 5, 8, 12, 17, 22, 26, 24, 19, 14, 10, 7, 5, 3];
+  root.innerHTML = `<div class="q">
+    <div class="q-top"><div class="q-field">${lens}<span class="q-tx"><span class="t"></span><span class="caret" style="display:none"></span><span class="q-ph">Search or type a URL</span></span><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div></div>
+    <div class="q-home"><div class="q-logo">search<i></i></div><p>Trending in Switzerland today</p><div class="q-tr"><span>weekend weather</span><span>ski holidays 2027</span><span>fondue recipe</span><span>CHF to EUR</span></div></div>
+    <div class="q-sug"></div>
+    <div class="q-res"><div class="q-in">
+      <div class="q-tabs"><b>All</b><span>News</span><span>Images</span><span>Maps</span></div>
+      <div class="q-card"><small>Product Manager · Zurich · 2026</small><div class="q-big">CHF 142’000</div><small>median base salary per year</small>
+        <div class="q-rng"><i></i></div><div class="q-lbl"><span>CHF 112’000</span><span>CHF 190’000</span></div>
+        <div class="q-hist">${hist.map((v, i) => `<i class="${i === 6 ? 'me' : ''}" style="height:${v * 3.6}%"></i>`).join('')}</div></div>
+      <div class="q-paa"><h4>People also ask</h4>
+        <div class="q-row" data-a="1">How much of a raise can I ask for?</div><div class="q-ans">Usually <b>10–15%</b>. Above 20%, it helps to have an offer from another company or new duties in writing.</div>
+        <div class="q-row">When is the best time to ask for a raise?</div><div class="q-ans"></div>
+        <div class="q-row">What do I say if my boss says no?</div><div class="q-ans"></div>
+        <div class="q-row">Is it OK to ask colleagues what they earn?</div><div class="q-ans"></div></div>
+      <div class="q-r"><small>Career portal › reports › 2026</small><a>Salary report 2026: what product managers earn</a><p>The median in Zurich rose 3% year on year. Banks, insurers and pharma pay the most.</p></div>
+      <div class="q-r"><small>Forum › work and careers</small><a>I asked for 20% and got it. Here’s how, step by step</a><p>Most important: bring numbers, not emotions. My meeting took 12 minutes…</p></div>
+    </div></div></div>`;
+  const q = $('.q', root), t = $('.t', root), caret = $('.caret', root), ph = $('.q-ph', root), sug = $('.q-sug', root), inner = $('.q-in', root), ans = $('.q-ans', root);
+  const showSug = () => {
+    const v = t.textContent.toLowerCase();
+    caret.style.display = ''; ph.style.display = v ? 'none' : '';
+    const list = v.length < 2 ? [] : POOL.filter((s) => s.startsWith(v) && s !== v).slice(0, 6);
+    sug.innerHTML = list.map((s) => `<div>${lens}<span>${esc(v)}<b>${esc(s.slice(v.length))}</b></span></div>`).join('');
+  };
+  return loop(async (ctx) => {
+    q.className = 'q'; t.textContent = ''; caret.style.display = 'none'; ph.style.display = ''; sug.innerHTML = ''; inner.style.transform = ''; ans.classList.remove('open');
+    api.activity('🔎 Opens search');
+    await ctx.wait(1400);
+    tap(root, $('.q-field', root)); q.classList.add('ty'); showSug();
+    await ctx.wait(500);
+    api.activity('🔎 Typing a question…');
+    await type(ctx, t, 'how to ask for a ra', showSug);
+    await ctx.wait(1900);
+    api.activity('🙈 Deletes it. Too scared?');
+    await erase(ctx, t, [...t.textContent].length, 34, showSug);
+    await ctx.wait(900);
+    api.activity('🕵️ Checks what others earn');
+    await type(ctx, t, 'product manager salary zur', showSug);
+    await ctx.wait(800);
+    const first = $('.q-sug div', root);
+    if (first) tap(root, first);
+    await ctx.wait(250);
+    t.textContent = 'product manager salary zurich 2026';
+    caret.style.display = 'none'; q.classList.remove('ty'); q.classList.add('res');
+    api.activity('📊 CHF 142’000? Comparing it with their own pay');
+    await ctx.wait(3000);
+    inner.style.transform = 'translateY(-250px)';
+    await ctx.wait(2100);
+    tap(root, $('.q-row', root)); ans.classList.add('open');
+    api.activity('💡 Reading: how much to ask for');
+    await ctx.wait(3400);
+    inner.style.transform = 'translateY(-520px)';
+    api.activity('📖 Reading how someone got 20%');
+    await ctx.wait(3400);
+    inner.style.transform = '';
+    await ctx.wait(1900);
+    tap(root, $('.q-field', root));
+    q.classList.remove('res'); q.classList.add('ty'); t.textContent = ''; showSug();
+    api.activity('🔎 One more question…');
+    await ctx.wait(600);
+    await type(ctx, t, 'how to ask for a raise without', showSug);
+    api.activity('😅 “…without getting fired”');
+    await ctx.wait(4200);
+  });
+}
+
+// ============ flights ============
+function sceneFlight(root, api) {
+  let seed = 5; const R = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const seatRows = [];
+  for (let r = 11; r <= 19; r++) {
+    const cells = ['A', 'B', 'C', '', 'D', 'E', 'F'].map((c) => {
+      if (!c) return `<em>${r}</em>`;
+      const free = (r === 14 && c === 'A') || (r === 15 && c === 'C') || R() > 0.62;
+      return `<span class="${free ? '' : 'x'}" data-s="${r}${c}"></span>`;
+    });
+    seatRows.push(`<div class="f-sr">${cells.join('')}</div>`);
+  }
+  root.innerHTML = `<div class="f" data-v="form">
+    <div class="f-v f-form">
+      <div class="f-h">Where to?</div>
+      <div class="f-tabs"><span class="t-rt on">Round trip</span><span class="t-ow">One way</span></div>
+      <div class="f-card">
+        <div class="f-row"><small>From</small><b>Zurich (ZRH)</b></div>
+        <div class="f-row f-to"><small>To</small><b><span class="to"></span><span class="caret" style="display:none"></span><span class="f-ph">City or airport</span></b></div>
+        <div class="f-sug"><div class="s1">Lisbon (LIS)<small>Portugal</small></div><div>Lisbon, all airports<small>Portugal</small></div></div>
+        <div class="f-two"><div class="f-row"><small>Depart</small><b>Fri, 12 Dec</b></div><div class="f-row f-ret"><small>Return</small><b>Sun, 21 Dec</b></div></div>
+        <div class="f-row"><small>Passengers</small><b>1 adult · Economy</b></div>
+      </div>
+      <button class="f-go">Search flights</button>
+      <div class="f-deal">💡 Flights to Portugal are 18% cheaper than usual today</div>
+    </div>
+    <div class="f-v f-res">
+      <div class="f-rh">Zurich → Lisbon</div><div class="f-rs">Fri, 12 Dec · 1 adult · one way</div>
+      <div class="f-days"><div>Wed<b>112</b></div><div>Thu<b>96</b></div><div class="on">Fri<b>89</b></div><div>Sat<b>124</b></div><div>Sun<b>138</b></div></div>
+      <div class="f-fl f1"><div class="l1"><span class="t">07:10 → 08:55</span><span class="p">CHF 89</span></div><div class="l2"><span class="al"><i style="background:#0B57D0"></i>Alpina Air · direct</span><span>2 h 45 min<span class="f-tag">Cheapest</span></span></div></div>
+      <div class="f-fl"><div class="l1"><span class="t">11:35 → 16:20</span><span class="p">CHF 104</span></div><div class="l2"><span class="al"><i style="background:#E8710A"></i>Atlantico · 1 stop</span><span>5 h 45 min</span></div></div>
+      <div class="f-fl"><div class="l1"><span class="t">19:05 → 20:55</span><span class="p">CHF 131</span></div><div class="l2"><span class="al"><i style="background:#0B57D0"></i>Alpina Air · direct</span><span>2 h 50 min</span></div></div>
+    </div>
+    <div class="f-v f-seat">
+      <div class="f-rh">Choose your seat</div><div class="f-rs">ZRH → LIS · 07:10 · Airbus A320</div>
+      <div class="f-pl"><div class="f-cols"><span>A</span><span>B</span><span>C</span><span></span><span>D</span><span>E</span><span>F</span></div>${seatRows.join('')}</div>
+      <div class="f-leg"><span><i style="background:#DCE6F8"></i>Free</span><span><i style="background:#E7E9EE"></i>Taken</span><span><i style="background:#0B57D0"></i>Yours</span></div>
+      <div class="f-pay"><div><small class="ps">Seat: none</small><b>Total CHF 89</b></div><span>To payment</span></div>
+    </div>
+    <div class="f-v f-done">
+      <div class="f-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+      <h3>Ticket booked</h3><p>We’ve emailed your confirmation</p>
+      <div class="f-bp"><div class="bpr"><div><b>ZRH</b><small>Zurich · 07:10</small></div><div class="pl">✈</div><div style="text-align:right"><b>LIS</b><small>Lisbon · 08:55</small></div></div>
+        <div class="d"><div><small>Date</small><b>12 Dec</b></div><div><small>Seat</small><b>14A</b></div><div><small>Gate</small><b>B4</b></div></div>
+        <span class="ow">One way · no return</span></div>
+    </div></div>`;
+  const f = $('.f', root), to = $('.to', root), caret = $('.f-to .caret', root), ph = $('.f-ph', root), sg = $('.f-sug', root), rt = $('.t-rt', root), ow = $('.t-ow', root), ret = $('.f-ret', root), ps = $('.ps', root), pay = $('.f-pay b', root);
+  const seat = (id) => $(`[data-s="${id}"]`, root);
+  return loop(async (ctx) => {
+    f.dataset.v = 'form'; to.textContent = ''; caret.style.display = 'none'; ph.style.display = ''; sg.classList.remove('open');
+    rt.classList.add('on'); ow.classList.remove('on'); ret.classList.remove('off');
+    $$('.f-fl', root).forEach((e) => e.classList.remove('sel')); $$('.f-sr span.sel', root).forEach((e) => e.classList.remove('sel'));
+    ps.textContent = 'Seat: none'; pay.textContent = 'Total CHF 89'; api.hide(false);
+    api.activity('✈️ Looking at flights');
+    await ctx.wait(1500);
+    tap(root, $('.f-to', root)); caret.style.display = ''; ph.style.display = 'none';
+    await ctx.wait(400);
+    await type(ctx, to, 'Lisb', null, 110, 190);
+    sg.classList.add('open');
+    await ctx.wait(900);
+    tap(root, $('.s1', root)); await ctx.wait(200);
+    to.textContent = 'Lisbon (LIS)'; caret.style.display = 'none'; sg.classList.remove('open');
+    api.activity('✈️ Lisbon. And the way back?');
+    await ctx.wait(1700);
+    tap(root, ow); await ctx.wait(150);
+    ow.classList.add('on'); rt.classList.remove('on'); ret.classList.add('off');
+    api.activity('😳 Switches to one way');
+    await ctx.wait(2200);
+    tap(root, $('.f-go', root)); await ctx.wait(250);
+    f.dataset.v = 'res';
+    api.activity('💸 Comparing prices');
+    await ctx.wait(2600);
+    tap(root, $('.f1', root)); $('.f1', root).classList.add('sel');
+    await ctx.wait(700);
+    f.dataset.v = 'seat';
+    api.activity('💺 Picking a seat');
+    await ctx.wait(1600);
+    tap(root, seat('15C')); seat('15C').classList.add('sel'); ps.textContent = 'Seat: 15C, aisle';
+    await ctx.wait(1500);
+    tap(root, seat('14A')); seat('15C').classList.remove('sel'); seat('14A').classList.add('sel'); ps.textContent = 'Seat: 14A, window · +CHF 15'; pay.textContent = 'Total CHF 104';
+    api.activity('🪟 Window seat after all');
+    await ctx.wait(2000);
+    tap(root, $('.f-pay span', root)); await ctx.wait(300);
+    api.hide(true, '🔒 Payment hidden by the privacy filter');
+    api.activity('🔒 Paying. Nobody sees this part');
+    await ctx.wait(3400);
+    f.dataset.v = 'done'; api.hide(false);
+    api.activity('✅ Booked. Lisbon, no return');
+    await ctx.wait(4800);
+  });
+}
+
+// ============ flat + mortgage ============
+function sceneFlat(root, api) {
+  const room = `<svg viewBox="0 0 390 270" preserveAspectRatio="xMidYMid slice"><defs>
+    <linearGradient id="fw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6F1E9"/><stop offset="1" stop-color="#E7DDCF"/></linearGradient>
+    <linearGradient id="ff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C79D6C"/><stop offset="1" stop-color="#9C7046"/></linearGradient>
+    <linearGradient id="fs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8CC7F2"/><stop offset="1" stop-color="#E2F2FC"/></linearGradient>
+    <linearGradient id="fb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    <rect width="390" height="200" fill="url(#fw)"/><rect y="196" width="390" height="74" fill="url(#ff)"/>
+    ${[0, 1, 2, 3, 4, 5].map((i) => `<line x1="${i * 78 - 30}" y1="200" x2="${i * 92 - 70}" y2="270" stroke="#8a613b" stroke-opacity=".35"/>`).join('')}
+    <rect x="222" y="34" width="132" height="134" rx="3" fill="url(#fs)"/><circle cx="255" cy="150" r="30" fill="#7FB069"/><circle cx="300" cy="158" r="24" fill="#6A9D57"/><circle cx="338" cy="148" r="22" fill="#86B872"/>
+    <rect x="222" y="34" width="132" height="134" rx="3" fill="none" stroke="#fff" stroke-width="9"/><line x1="288" y1="34" x2="288" y2="168" stroke="#fff" stroke-width="6"/>
+    <polygon points="222,168 354,168 330,270 150,270" fill="url(#fb)"/>
+    <rect x="40" y="52" width="92" height="62" rx="2" fill="#2F4858"/><circle cx="72" cy="80" r="16" fill="#F6AE2D"/><path d="M40 114 L80 88 L108 104 L132 92 V114Z" fill="#86BBD8"/>
+    <ellipse cx="135" cy="240" rx="128" ry="20" fill="#E2D1B8"/>
+    <rect x="26" y="146" width="186" height="46" rx="12" fill="#5D6B7E"/><rect x="26" y="122" width="186" height="38" rx="14" fill="#708199"/>
+    <rect x="40" y="134" width="46" height="30" rx="9" fill="#E9C46A"/><rect x="150" y="134" width="44" height="30" rx="9" fill="#F4A261"/>
+    <rect x="34" y="190" width="8" height="18" fill="#3a3a3a"/><rect x="196" y="190" width="8" height="18" fill="#3a3a3a"/>
+    <rect x="352" y="180" width="26" height="30" rx="4" fill="#C8553D"/>${[[-20, -30], [-6, -44], [10, -36], [20, -24], [-14, -16]].map(([x, y]) => `<ellipse cx="${365 + x}" cy="${180 + y}" rx="11" ry="22" transform="rotate(${x * 1.6} ${365 + x} ${180 + y})" fill="#3F7D20"/>`).join('')}
+    <line x1="10" y1="0" x2="10" y2="60" stroke="#333" stroke-width="2"/><path d="M-12 60 h44 l-8 22 h-28z" fill="#F2E8CF"/></svg>`;
+  const plan = `<svg viewBox="0 0 390 270" preserveAspectRatio="xMidYMid meet" style="background:#fafafa"><g fill="none" stroke="#2b2b2b" stroke-width="6">
+    <rect x="35" y="25" width="320" height="220"/><line x1="200" y1="25" x2="200" y2="140"/><line x1="35" y1="140" x2="140" y2="140"/><line x1="170" y1="140" x2="355" y2="140"/><line x1="270" y1="140" x2="270" y2="245"/><line x1="140" y1="200" x2="140" y2="245"/></g>
+    <g fill="#e8f3ef"><rect x="203" y="28" width="149" height="109"/></g>
+    <g font-family="-apple-system,Arial" font-size="13" fill="#333" text-anchor="middle"><text x="118" y="80" font-weight="700">Living + kitchen</text><text x="118" y="97">32.5 m²</text><text x="277" y="80" font-weight="700">Bedroom</text><text x="277" y="97">14.2 m²</text><text x="205" y="190" font-weight="700">Bedroom 2</text><text x="205" y="207">11.8 m²</text><text x="88" y="190" font-weight="700">Bathroom</text><text x="88" y="207">6.1 m²</text><text x="312" y="190" font-weight="700">Hall</text><text x="312" y="207">5.4 m²</text></g>
+    <path d="M140 140 A30 30 0 0 1 170 140" fill="none" stroke="#999" stroke-width="2"/><rect x="355" y="60" width="26" height="70" fill="#dfe9e5" stroke="#2b2b2b" stroke-width="2"/><text x="368" y="98" font-size="10" fill="#555" text-anchor="middle" transform="rotate(-90 368 98)">balcony 9 m²</text></svg>`;
+  const out = `<svg viewBox="0 0 390 270" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="fo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DB9E8"/><stop offset="1" stop-color="#DCEEFB"/></linearGradient></defs>
+    <rect width="390" height="270" fill="url(#fo)"/><rect x="60" y="40" width="270" height="230" fill="#EDEBE6"/><rect x="60" y="40" width="270" height="14" fill="#5A5A5A"/>
+    ${[0, 1, 2, 3, 4].map((f) => [0, 1, 2, 3].map((c) => `<rect x="${78 + c * 64}" y="${66 + f * 40}" width="40" height="26" fill="${f === 1 && c === 2 ? '#F6D365' : '#6C8EAD'}"/><rect x="${74 + c * 64}" y="${92 + f * 40}" width="48" height="6" fill="#9A9A9A"/>`).join('')).join('')}
+    <rect x="0" y="250" width="390" height="20" fill="#7FA36B"/><circle cx="30" cy="236" r="26" fill="#5E8C4A"/><circle cx="360" cy="232" r="30" fill="#6A9D57"/></svg>`;
+  root.innerHTML = `<div class="r">
+    <div class="r-top"><span><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span><div style="display:flex;gap:8px"><span class="hrt"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span><span><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg></span></div></div>
+    <div class="r-toast">❤️ Saved to favourites</div>
+    <div class="r-in">
+      <div class="r-gal"><div class="r-sl">${room}${plan}${out}</div><span class="r-cnt">1/14</span></div>
+      <div class="r-inf"><div class="r-pr">CHF 1’290’000</div><div class="r-pm">CHF 15’732/m²</div><h3>3.5 rooms, 82 m², balcony</h3><p>Oerlikon, Zurich · 4th of 6 floors · built 2019</p>
+        <div class="r-ch"><span>🛗 lift</span><span>🚗 underground parking</span><span>🚋 tram 2 min</span></div></div>
+      <div class="r-calc"><h4>What would we pay a month?</h4>
+        <div class="r-k"><span>Deposit</span><b class="dp">20% · CHF 258’000</b></div><div class="r-sld"><i></i><em></em></div>
+        <div class="r-k"><span>Term</span><b>30 years</b></div><div class="r-k"><span>Interest rate</span><b>1.9%</b></div>
+        <div class="r-res"><small>Monthly payment</small><div class="r-rate">CHF 3’761</div></div></div>
+      <div class="r-cta">Book a viewing</div>
+    </div></div>`;
+  const sl = $('.r-sl', root), cnt = $('.r-cnt', root), inner = $('.r-in', root), dp = $('.dp', root), fill = $('.r-sld i', root), knob = $('.r-sld em', root), rate = $('.r-rate', root), hrt = $('.hrt', root), toast = $('.r-toast', root);
+  const PRICE = 1290000;
+  const setDp = (p) => {
+    const down = PRICE * p / 100, P = PRICE - down, r = 0.019 / 12, n = 360;
+    const m = P * r / (1 - Math.pow(1 + r, -n));
+    dp.textContent = `${Math.round(p)}% · ${zl(Math.round(down / 100) * 100)}`;
+    const x = ((p - 20) / 30) * 100;
+    fill.style.width = x + '%'; knob.style.left = x + '%';
+    rate.textContent = zl(m);
+  };
+  const slide = async (ctx, from, to, ms) => {
+    const steps = Math.round(ms / 40);
+    for (let i = 1; i <= steps; i++) { const e = i / steps; setDp(from + (to - from) * (e < 0.5 ? 2 * e * e : 1 - (-2 * e + 2) ** 2 / 2)); await ctx.wait(40); }
+  };
+  return loop(async (ctx) => {
+    inner.style.transform = ''; sl.style.transform = ''; cnt.textContent = '1/14'; setDp(20); hrt.classList.remove('liked');
+    api.activity('🏠 Looking at a flat in Oerlikon');
+    await ctx.wait(2200);
+    sl.style.transform = 'translateX(-100%)'; cnt.textContent = '2/14';
+    api.activity('📐 Studying the floor plan. Room for a baby?');
+    await ctx.wait(2800);
+    sl.style.transform = 'translateX(-200%)'; cnt.textContent = '3/14';
+    await ctx.wait(1700);
+    inner.style.transform = 'translateY(-300px)';
+    api.activity('🧮 Working out the mortgage');
+    await ctx.wait(2200);
+    tap(root, knob);
+    await slide(ctx, 20, 35, 1500);
+    api.activity('🏦 Adding the pension fund? 35% down: ' + rate.textContent);
+    await ctx.wait(2200);
+    tap(root, knob);
+    await slide(ctx, 35, 25, 1900);
+    api.activity('🤔 Or keep some savings? 25% down');
+    await ctx.wait(2400);
+    await slide(ctx, 25, 28, 900);
+    api.activity('🤔 Thinking it over…');
+    await ctx.wait(1800);
+    inner.style.transform = '';
+    await ctx.wait(1500);
+    tap(root, hrt); hrt.classList.add('liked'); toast.classList.add('on');
+    api.activity('❤️ Saves it. Will show her tomorrow');
+    await ctx.wait(1800);
+    toast.classList.remove('on');
+    await ctx.wait(2400);
+  });
+}
+
+// ============ feed ============
+const STREAMS = [
+  { kind: 'map', make: sceneMap, handle: 'anon-7c21f0', place: 'Zurich', title: 'First date in 2 years. Fingers crossed 🙈', viewers: 846, hearts: 5210, delay: 60, em: '🧭', bg: '#0E6B4F' },
+  { kind: 'chat', make: sceneChat, handle: 'anon-3e9a41', place: 'Winterthur', title: 'Texting her for the first time in 3 years…', viewers: 2418, hearts: 13906, delay: 30, em: '💬', bg: '#0A84FF' },
+  { kind: 'search', make: sceneSearch, handle: 'anon-b5d2c8', place: 'Zurich', title: 'Asking my boss for a raise tomorrow 😬', viewers: 942, hearts: 5120, delay: 30, em: '🔎', bg: '#3c4043' },
+  { kind: 'flight', make: sceneFlight, handle: 'anon-90fe13', place: 'Zurich', title: 'One-way ticket. Nobody knows yet ✈️', viewers: 2210, hearts: 13044, delay: 30, em: '✈️', bg: '#0B57D0' },
+  { kind: 'flat', make: sceneFlat, handle: 'anon-44ab7e', place: 'Zurich', title: 'Our first flat together. Can we afford it? 🏠', viewers: 761, hearts: 3388, delay: 15, em: '🏠', bg: '#00866B' },
+];
+const CITIES = ['Zurich', 'Winterthur', 'Zug', 'Baden', 'Uster', 'Basel', 'Bern', 'Lucerne', 'St. Gallen', 'Lausanne', 'Geneva'];
+const heart = '<svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>';
+const feed = $('#feed');
+
+STREAMS.forEach((s, i) => {
+  const el = document.createElement('section');
+  el.className = 'st'; el.dataset.i = i;
+  el.innerHTML = `<div class="scene"></div>
+    <div class="backsoon"><div><b>Back soon</b><small>Viewfie privacy filter</small><p class="bs-why"></p></div></div>
+    <div class="scrim"></div><div class="fx"></div>
+    <div class="rail">
+      <button class="rb like"><span class="ic">${heart}</span><span class="n">${fmt(s.hearts)}</span></button>
+      <button class="rb rx" data-e="😂"><span class="ic">😂</span><span>${fmt(Math.round(s.hearts * 0.21))}</span></button>
+      <button class="rb rx" data-e="😮"><span class="ic">😮</span><span>${fmt(Math.round(s.hearts * 0.13))}</span></button>
+      <button class="rb"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 21V4h11l-1.5 4L16 12H7v9z"/></svg></span><span>Report</span></button>
+      <button class="rb next"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Next</span></button>
+    </div>
+    <div class="cap"><div class="who"><span class="live">LIVE</span>@${esc(s.handle)}</div>
+      <div class="ttl">${esc(s.title)}</div><span class="act"></span>
+      <div class="meta">👁 <span class="vw">${fmt(s.viewers)}</span> watching · ${esc(s.place)} · ${s.delay} s delay</div></div>
+    <div class="prog"><i></i></div>`;
+  feed.append(el);
+  s.el = el;
+  const act = $('.act', el);
+  const api = {
+    lastAct: '',
+    activity(t) {
+      if (api.lastAct === t) return;
+      api.lastAct = t; act.textContent = t;
+      act.classList.remove('bump'); void act.offsetWidth; act.classList.add('bump');
+      setTimeout(() => act.classList.remove('bump'), 220);
+    },
+    hide(on, why) { el.classList.toggle('hidden', on); if (why) $('.bs-why', el).textContent = why; },
+  };
+  s.scene = s.make($('.scene', el), api);
+  s.vw = $('.vw', el); s.bar = $('.prog i', el); s.fx = $('.fx', el);
+  $('.like', el).addEventListener('click', (e) => { e.stopPropagation(); const b = e.currentTarget; b.classList.add('liked'); s.hearts++; $('.n', b).textContent = fmt(s.hearts); float(s, '❤️'); float(s, '❤️'); });
+  $$('.rx', el).forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); float(s, b.dataset.e); float(s, b.dataset.e); }));
+  $('.next', el).addEventListener('click', (e) => { e.stopPropagation(); go(i + 1); });
+  let lastClick = 0;
+  el.addEventListener('click', (e) => {
+    const now = performance.now();
+    if (now - lastClick < 320) {
+      const r = el.getBoundingClientRect(), k = r.width / el.offsetWidth || 1, b = document.createElement('div');
+      b.className = 'burst'; b.textContent = '❤️'; b.style.left = (e.clientX - r.left) / k + 'px'; b.style.top = (e.clientY - r.top) / k + 'px';
+      s.fx.append(b); setTimeout(() => b.remove(), 950);
+      $('.like', el).classList.add('liked'); s.hearts++; $('.like .n', el).textContent = fmt(s.hearts);
+    }
+    lastClick = now;
+  });
+});
+
+function float(s, e) {
+  const d = document.createElement('div');
+  d.className = 'fl'; d.textContent = e || pick(['❤️', '❤️', '❤️', '😂', '😮', '🔥', '❤️']);
+  d.style.setProperty('--dx', rnd(-70, 10).toFixed(0) + 'px');
+  d.style.right = rnd(14, 30).toFixed(0) + 'px';
+  s.fx.append(d); setTimeout(() => d.remove(), 2700);
+}
+function toast(s) {
+  if ($('.toast', s.el)) return;
+  const d = document.createElement('div');
+  d.className = 'toast';
+  d.textContent = `${pick(['❤️', '😂', '😮', '🔥', '🙈', '👀'])} someone in ${pick(CITIES)}`;
+  s.el.append(d); setTimeout(() => d.remove(), 3050);
+}
+function go(i) {
+  const n = STREAMS.length;
+  feed.scrollTo({ top: feed.clientHeight * (((i % n) + n) % n), behavior: 'smooth' });
+}
+
+let active = -1, watchStart = 0, spent = 0, minutes = 0, pulseOpen = false, nextToast = 0;
+const credN = $('#credN');
+function setActive(i) {
+  if (i === active) return;
+  if (active >= 0) STREAMS[active].scene.stop();
+  active = i;
+  if (!pulseOpen) STREAMS[i].scene.start();
+  watchStart = performance.now(); minutes = 0; spent++;
+  credN.textContent = Math.max(0, 41 - spent + 1);
+}
+const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting && e.intersectionRatio >= 0.6) setActive(+e.target.dataset.i); }, { root: feed, threshold: [0.6] });
+STREAMS.forEach((s) => io.observe(s.el));
+
+setInterval(() => {
+  const s = STREAMS[active];
+  if (!s || pulseOpen || document.hidden) return;
+  const now = performance.now(), sec = (now - watchStart) / 1000;
+  if (Math.floor(sec / 60) > minutes) { minutes = Math.floor(sec / 60); spent++; credN.textContent = Math.max(0, 41 - spent + 1); }
+  s.bar.style.width = ((sec % 60) / 60) * 100 + '%';
+  if (Math.random() < 0.28) float(s);
+  if (Math.random() < 0.12) { s.viewers += Math.round(rnd(-3, 9)); s.vw.textContent = fmt(s.viewers); }
+  if (now > nextToast) { toast(s); nextToast = now + rnd(3800, 6500); }
+}, 100);
+
+const hint = $('#hint');
+const hideHint = () => { hint.style.opacity = 0; };
+feed.addEventListener('scroll', hideHint, { once: true });
+setTimeout(hideHint, 6000);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); go(active + 1); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); go(active - 1); }
+});
+
+// ============ Puls ============
+const pulse = $('#pulse'), tPulse = $('#tPulse'), tFeed = $('#tFeed'), nHome = $('#nHome'), nPulse = $('#nPulse');
+const ACTS = [['🛒', 'Shopping', 26], ['🧭', 'Maps and directions', 18], ['💬', 'Messages', 15], ['🔎', 'Search', 14], ['🏠', 'Flats', 9], ['✈️', 'Travel', 8], ['🎮', 'Games', 6], ['📖', 'Reading', 4]];
+$('#pzBars').innerHTML = ACTS.map(([e, l]) => `<div class="bar"><span>${e}</span><div><div class="lb">${l}</div><div class="tr"><i></i></div></div><span class="pc"></span></div>`).join('');
+const bars = $$('#pzBars .bar');
+function drawBars() {
+  ACTS.forEach((a) => (a[2] = Math.max(2, a[2] + rnd(-1.6, 1.6))));
+  const sum = ACTS.reduce((x, a) => x + a[2], 0);
+  ACTS.forEach((a, i) => { const p = (a[2] / sum) * 100; $('i', bars[i]).style.width = (p / 30) * 100 + '%'; $('.pc', bars[i]).textContent = Math.round(p) + '%'; });
+}
+$('#pzHot').innerHTML = STREAMS.map((s, i) => `<button class="hot" data-i="${i}"><span class="em" style="background:${s.bg}">${s.em}</span><span><b>${esc(s.title)}</b><small>${esc(s.place)} · <span class="hv">${fmt(s.viewers)}</span> watching · <span class="up">▲ ${Math.round(rnd(120, 640))} in 5 min</span></small></span></button>`).join('');
+$$('#pzHot .hot').forEach((b) => b.addEventListener('click', () => { closePulse(); go(+b.dataset.i); }));
+const TYPED = ['gift for mum under CHF 50', 'how to ask for a raise', 'flights to Lisbon', 'mortgage with pension fund', 'what to cook for a date', 'does he like me', 'how to stop procrastinating', 'how much does a wedding cost', 'ski holidays with kids', 'how to text my ex', 'flats Oerlikon', 'remote jobs zurich'];
+$('#pzChips').innerHTML = TYPED.map((t) => `<span>${esc(t)}</span>`).join('');
+let liveN = 1184, watchN = 14902, pulseTimer = 0;
+function pulseTick() {
+  liveN += Math.round(rnd(-6, 11)); watchN += Math.round(rnd(-40, 95));
+  $('#pzLive').textContent = pl(liveN); $('#pzWatch').textContent = pl(watchN);
+  drawBars();
+  $$('#pzHot .hv').forEach((e, i) => (e.textContent = fmt(STREAMS[i].viewers)));
+  const chips = $$('#pzChips span'); chips.forEach((c) => c.classList.remove('new')); pick(chips).classList.add('new');
+}
+function openPulse() {
+  if (pulseOpen) return;
+  pulseOpen = true; pulse.classList.add('open');
+  tPulse.classList.add('on'); tFeed.classList.remove('on'); nPulse.classList.add('on'); nHome.classList.remove('on');
+  STREAMS[active]?.scene.stop(); hideHint();
+  pulseTick(); pulseTimer = setInterval(pulseTick, 1600);
+}
+function closePulse() {
+  if (!pulseOpen) return;
+  pulseOpen = false; pulse.classList.remove('open');
+  tPulse.classList.remove('on'); tFeed.classList.add('on'); nPulse.classList.remove('on'); nHome.classList.add('on');
+  clearInterval(pulseTimer); STREAMS[active]?.scene.start(); watchStart = performance.now();
+}
+tPulse.addEventListener('click', openPulse); nPulse.addEventListener('click', openPulse);
+tFeed.addEventListener('click', closePulse); nHome.addEventListener('click', () => { closePulse(); closeSheet(); });
+
+// ============ Nadawaj sheet ============
+const sheet = $('#sheet');
+const TG = [['🌐', 'Browser', '', true], ['🧭', 'Maps', 'destination always hidden', true], ['🛒', 'Shopping', '', true], ['✈️', 'Travel', 'payments always hidden', true], ['💬', 'Messages', 'only what you write', false, true]];
+$('#tgs').innerHTML = TG.map(([e, l, sub, on, nw], i) => `<button class="tg" data-i="${i}"><span>${e} ${l}${nw ? '<span class="nw">NEW</span>' : ''}${sub ? `<small>${sub}</small>` : ''}</span><span class="sw ${on ? 'on' : ''}"></span></button>`).join('');
+$$('#tgs .tg').forEach((b) => b.addEventListener('click', () => {
+  const sw = $('.sw', b); sw.classList.toggle('on');
+  if (b.dataset.i === '4') $('#msgnote').classList.toggle('show', sw.classList.contains('on'));
+}));
+function closeSheet() { sheet.classList.remove('open'); }
+$('#nGo').addEventListener('click', () => sheet.classList.toggle('open'));
+$('#golive').addEventListener('click', () => { $('#golive').textContent = 'In the real app, your stream starts here'; setTimeout(() => { $('#golive').textContent = 'Go live'; closeSheet(); }, 2200); });
+$('#nWallet').addEventListener('click', closeSheet);
+$('#nMe').addEventListener('click', closeSheet);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viewfie: your screen is the new selfie</title>
+<meta name="description" content="Live phone screens from real people. Watch strangers text, search, shop and plan in real time, or share your screen and get paid. Join the waitlist.">
+<meta property="og:title" content="Viewfie: your screen is the new selfie">
+<meta property="og:description" content="Live phone screens from real people. Coming soon to Zurich and Poland. Join the waitlist.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07060B">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* VOICE: a launch page that feels like the feed it sells: loud, quick, a little cheeky, and clearly safe
+   IDEA: a phone you can actually swipe, floating on a night-time social feed glow
+   PICTURE: the real live demo running inside a phone, with sticker-like live notes around it
+   COLOUR and TYPE: near-black with hot pink to sunset orange, electric violet and ice blue; Inter Tight heavy with one italic serif word
+   LAYOUT: header, hero (words left, phone right; stacked on phones), ticker, two ways, privacy, waitlist, questions, footer */
+:root{color-scheme:dark;--bg:#07060B;--ink:#fff;--muted:#A9A6B8;--line:#221F2C;--card:#100E17;--hot:#FF4FA3;--sun:#FF8A3D;--vio:#8B5CFF;--ice:#5CE1FF;--grad:linear-gradient(100deg,#FF4FA3,#FF8A3D);--grad3:linear-gradient(110deg,#8B5CFF,#FF4FA3 55%,#FF8A3D)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:500 17px/1.55 "Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;background:radial-gradient(700px 520px at 8% 6%,rgba(255,79,163,.22),transparent 62%),radial-gradient(640px 520px at 92% 18%,rgba(139,92,255,.24),transparent 62%),radial-gradient(800px 600px at 60% 100%,rgba(255,138,61,.12),transparent 60%),var(--bg);background-attachment:scroll}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(5vw,18px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:999px;border:0;font-weight:800;font-size:16px;text-decoration:none;white-space:nowrap;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+.btn-hot{background:var(--grad);color:#120610;box-shadow:0 10px 30px -10px rgba(255,79,163,.7)}
+.btn-ghost{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}
+h2{font-size:clamp(34px,5vw,52px);line-height:1.04;letter-spacing:-1.6px;font-weight:900;margin:0 0 12px;text-wrap:balance}
+.lede{color:var(--muted);max-width:60ch;margin:0}
+section{padding:clamp(56px,8vw,104px) 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{position:sticky;top:0;z-index:20;background:rgba(7,6,11,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+.hd .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:66px}
+.wm{display:flex;align-items:center;gap:9px;font-weight:900;font-size:23px;letter-spacing:-.6px;text-decoration:none}
+.wm i{width:30px;height:30px;border-radius:8px;background:url(logo.svg) center/cover no-repeat;flex:none}
+.hd-r{display:flex;align-items:center;gap:10px}
+.lang{display:flex;background:rgba(255,255,255,.07);border-radius:999px;padding:3px}
+.lang button{border:0;background:none;border-radius:999px;min-width:44px;height:36px;font-weight:800;font-size:14px;color:var(--muted)}
+.lang button[aria-pressed=true]{background:#fff;color:#000}
+.hd .btn{min-height:44px;padding:0 18px;font-size:15px}
+@media(max-width:520px){.hd .btn{display:none}}
+</style>
+<header class="hd">
+  <div class="wrap">
+    <a class="wm" href="#" data-go="top" aria-label="Viewfie"><i></i>viewfie</a>
+    <div class="hd-r">
+      <div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="true">EN</button><button data-lang="pl" aria-pressed="false">PL</button></div>
+      <a class="btn btn-hot" href="#join" data-go="join" data-t="navJoin">Join waitlist</a>
+    </div>
+  </div>
+</header>
+
+<style>
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,56px);align-items:center;padding-top:clamp(28px,5vw,56px);padding-bottom:clamp(36px,5vw,64px)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:7px 14px}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:#FF2D55;box-shadow:0 0 0 4px rgba(255,45,85,.25);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,45,85,0)}}
+.hero h1{font-size:clamp(46px,7.4vw,88px);line-height:.98;letter-spacing:-3px;font-weight:900;margin:20px 0 18px;text-wrap:balance}
+.hero h1 em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-1px}
+.hero .sub{font-size:clamp(17px,1.6vw,20px);color:#D6D3E2;max-width:34em;margin:0 0 28px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:26px;font-size:14px;color:var(--muted);font-weight:600}
+.trust span::before{content:"✓ ";color:var(--hot);font-weight:900}
+.stage{position:relative;display:grid;justify-items:center;padding:10px 0 0}
+.phone{position:relative;width:min(340px,78vw);padding:10px;border-radius:54px;background:linear-gradient(150deg,#34313f,#121118 40%,#1c1a24);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 40px 90px -30px rgba(255,79,163,.55),0 30px 120px -40px rgba(139,92,255,.6)}
+.screen{position:relative;aspect-ratio:390/844;border-radius:44px;overflow:hidden;background:#000}
+.screen iframe{position:absolute;left:0;top:0;width:390px;height:844px;border:0;transform-origin:0 0}
+.cap{margin-top:14px;font-size:13px;color:var(--muted);font-weight:600;text-align:center}
+.stk{position:absolute;z-index:2;display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:16px;background:rgba(22,19,31,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);font-size:14px;font-weight:800;white-space:nowrap;box-shadow:0 14px 30px -12px rgba(0,0,0,.7);animation:float 6s ease-in-out infinite}
+.stk b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.s1{top:9%;left:max(-6%,-40px)}.s2{top:34%;right:max(-8%,-48px);animation-delay:-1.5s}.s3{bottom:30%;left:max(-10%,-56px);animation-delay:-3s}.s4{bottom:12%;right:max(-6%,-36px);animation-delay:-4.5s}
+@keyframes float{50%{transform:translateY(-8px)}}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.stage{margin-top:8px}}
+@media(max-width:600px){.stk{font-size:12px;padding:7px 10px}.s1{left:0}.s2{right:0}.s3,.s4{display:none}}
+</style>
+<main id="top">
+<section class="hero" style="padding:0">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow"><i></i><span data-t="eyebrow">Coming soon · Zurich and Poland</span></span>
+      <h1><span data-t="h1a">Your screen is the</span> <em data-t="h1b">new selfie.</em></h1>
+      <p class="sub" data-t="sub">Live phone screens from real people. Watch strangers text, search, shop and plan as it happens, or share your own screen and get paid for every minute someone watches.</p>
+      <div class="ctas">
+        <a class="btn btn-hot" href="#join" data-go="join" data-t="cta1">Get early access</a>
+        <a class="btn btn-ghost" href="#demo" data-go="demo" data-t="cta2">Try the demo</a>
+      </div>
+      <div class="trust"><span data-t="tr1">18+ only</span><span data-t="tr2">ID-verified streamers</span><span data-t="tr3">Privacy filter on every screen</span></div>
+    </div>
+    <div class="stage" id="demo">
+      <div class="phone"><div class="screen" id="screen"><iframe id="demoFrame" title="Viewfie interactive demo" src="demo/en.html" loading="eager"></iframe></div></div>
+      <div class="stk s1">👀 <b data-t="st1">2.4K watching</b></div>
+      <div class="stk s2">✍️ <span data-t="st2">She’s typing…</span></div>
+      <div class="stk s3">💸 <span data-t="st3">Paid per viewer-minute</span></div>
+      <div class="stk s4">🔒 <span data-t="st4">Payments always hidden</span></div>
+      <p class="cap" data-t="cap">Interactive demo with sample content · swipe up inside the phone</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.tick{overflow:hidden;border-block:1px solid var(--line);background:rgba(16,14,23,.7);padding:16px 0}
+.track{display:flex;gap:14px;width:max-content;animation:roll 55s linear infinite}
+.tick:hover .track{animation-play-state:paused}
+.track span{display:inline-flex;align-items:center;gap:8px;background:#17141f;border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:700;font-size:15px;white-space:nowrap}
+.track span small{color:var(--muted);font-weight:600}
+@keyframes roll{to{transform:translateX(-50%)}}
+</style>
+<div class="tick" aria-label="Examples of live screens"><div class="track" id="track"></div></div>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:34px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:30px;padding:clamp(22px,3vw,34px);position:relative;overflow:hidden}
+.card h3{font-size:30px;letter-spacing:-.8px;margin:14px 0 6px;font-weight:900}
+.card p{color:var(--muted);margin:0 0 16px}
+.badge{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:28px}
+.b-watch{background:linear-gradient(135deg,#5CE1FF,#8B5CFF)}
+.b-earn{background:var(--grad)}
+.card ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.card li{display:flex;gap:10px;font-weight:600}
+.card li::before{content:"";flex:none;width:22px;height:22px;margin-top:1px;border-radius:50%;background:rgba(255,79,163,.16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23FF4FA3' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.calc{margin-top:22px;background:#17141f;border:1px solid var(--line);border-radius:22px;padding:18px}
+.calc h4{margin:0 0 10px;font-size:17px}
+.calc label{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:#D6D3E2;margin-top:10px}
+.calc label b{font-variant-numeric:tabular-nums;color:#fff}
+.calc input[type=range]{width:100%;accent-color:var(--hot);height:28px}
+.earn{display:flex;align-items:baseline;gap:10px;margin-top:8px}
+.earn b{font-size:clamp(40px,6vw,54px);font-weight:900;letter-spacing:-1.5px;line-height:1.05;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums;white-space:nowrap}
+.earn span{color:var(--muted);font-weight:600;font-size:14px}
+.calc small{display:block;color:#7D7990;font-size:13px;margin-top:6px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section>
+  <div class="wrap">
+    <h2 data-t="twoH">Two ways to Viewfie</h2>
+    <p class="lede" data-t="twoL">Curious about other people? Watch. Have a phone in your hand anyway? Get paid for it.</p>
+    <div class="two">
+      <article class="card">
+        <div class="badge b-watch">👀</div>
+        <h3 data-t="wH">Watch</h3>
+        <p data-t="wP">Swipe through live screens near you. Spend a credit a minute, react, move on.</p>
+        <ul id="wList"></ul>
+      </article>
+      <article class="card">
+        <div class="badge b-earn">💸</div>
+        <h3 data-t="eH">Share and earn</h3>
+        <p data-t="eP">Choose what viewers may see, go live, and earn for every minute someone watches.</p>
+        <ul id="eList"></ul>
+        <div class="calc">
+          <h4 data-t="cH">What could you earn?</h4>
+          <label for="cv"><span data-t="cV">Viewers at the same time</span><b id="cvO">150</b></label>
+          <input id="cv" type="range" min="10" max="3000" step="10" value="150">
+          <label for="cm"><span data-t="cM">Minutes live</span><b id="cmO">45</b></label>
+          <input id="cm" type="range" min="10" max="180" step="5" value="45">
+          <div class="earn"><b id="cOut">CHF 270</b><span data-t="cPer">for this stream</span></div>
+          <small id="cNote">Example at CHF 0.04 per viewer-minute. Final rates at launch.</small>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+.story .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,5vw,64px);align-items:center}
+.story .pic{border-radius:32px;overflow:hidden;border:1px solid var(--line);background:#14121C;box-shadow:0 40px 100px -50px rgba(139,92,255,.8)}
+.story svg{display:block;width:100%;height:auto}
+.story .streaks line{animation:streak linear infinite}
+@keyframes streak{from{transform:translateX(160px)}to{transform:translateX(-560px)}}
+.tag{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.2px;color:#120610;background:var(--grad);border-radius:999px;padding:5px 12px;margin-bottom:14px}
+.story p{color:#D6D3E2;margin:0 0 16px;max-width:58ch}
+.story blockquote{margin:22px 0;padding:0 0 0 18px;border-left:4px solid var(--hot);font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:clamp(28px,3.6vw,38px);line-height:1.15;color:#fff}
+.story .team{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin-top:22px;font-weight:700;color:#fff}
+.story .team span:first-child{flex:none;font-size:20px}
+.story .sign{color:var(--muted);font-size:14px;font-weight:700;margin-top:12px}
+@media(max-width:860px){.story .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="story" style="padding-top:0" aria-labelledby="storyH">
+  <div class="wrap">
+    <div class="pic">
+      <svg viewBox="0 0 480 380" role="img" aria-label="A train window at dusk, two phones side by side and a curious glance between them">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B2A7A"/><stop offset=".55" stop-color="#C2408F"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient>
+          <linearGradient id="gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF4FA3"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient>
+          <clipPath id="win"><rect x="40" y="34" width="400" height="196" rx="40"/></clipPath>
+          <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter>
+        </defs>
+        <rect width="480" height="380" fill="#14121C"/>
+        <g clip-path="url(#win)">
+          <rect x="40" y="34" width="400" height="196" fill="url(#sky)"/>
+          <circle cx="352" cy="186" r="36" fill="#FFD27A"/>
+          <path d="M40 200 Q120 160 200 192 T360 182 T440 196 V230 H40Z" fill="#2A1E4F"/>
+          <g class="streaks" stroke="#fff" stroke-opacity=".4" stroke-width="2.5" stroke-linecap="round">
+            <line x1="90" y1="74" x2="190" y2="74" style="animation-duration:2.6s"/>
+            <line x1="250" y1="96" x2="320" y2="96" style="animation-duration:3.4s;animation-delay:-1s"/>
+            <line x1="140" y1="128" x2="270" y2="128" style="animation-duration:2.2s;animation-delay:-.6s"/>
+            <line x1="300" y1="150" x2="420" y2="150" style="animation-duration:3s;animation-delay:-2s"/>
+          </g>
+        </g>
+        <rect x="40" y="34" width="400" height="196" rx="40" fill="none" stroke="#2C2838" stroke-width="10"/>
+        <rect x="56" y="270" width="160" height="130" rx="28" fill="#1F1B2B"/>
+        <rect x="264" y="270" width="160" height="130" rx="28" fill="#1F1B2B"/>
+        <path d="M150 262 C 200 160, 290 160, 334 244" fill="none" stroke="url(#gl)" stroke-width="4" stroke-dasharray="1 13" stroke-linecap="round"/>
+        <g transform="translate(240 186)"><circle r="24" fill="url(#gl)"/><path d="M-12 0 C-6 -9 6 -9 12 0 C6 9 -6 9 -12 0Z" fill="#120610"/><circle r="4" fill="#FFD27A"/></g>
+        <g transform="translate(132 300) rotate(-8)"><rect x="-30" y="-56" width="60" height="112" rx="14" fill="#0B0A10" stroke="#3A3546" stroke-width="3"/></g>
+        <circle cx="350" cy="296" r="46" fill="#FF4FA3" opacity=".45" filter="url(#blur)"/>
+        <g transform="translate(350 296) rotate(6)"><rect x="-30" y="-56" width="60" height="112" rx="14" fill="#F6F5FA" stroke="#2C2C2E" stroke-width="3"/>
+          <rect x="-20" y="-42" width="40" height="6" rx="3" fill="#FF4FA3"/><rect x="-20" y="-30" width="30" height="5" rx="2.5" fill="#C9C9D1"/>
+          <rect x="-20" y="-18" width="40" height="30" rx="6" fill="#E2E2E8"/><rect x="-20" y="18" width="34" height="5" rx="2.5" fill="#C9C9D1"/><rect x="-20" y="28" width="24" height="5" rx="2.5" fill="#C9C9D1"/></g>
+      </svg>
+    </div>
+    <div>
+      <span class="tag" data-t="sTag">Our story</span>
+      <h2 id="storyH" data-t="sH">It started on a train.</h2>
+      <p data-t="s1">The person next to me was scrolling, and their screen was right there in my line of sight. I couldn’t really tell what they were doing, and still I couldn’t look away. What were they reading? Who were they texting? Where were they going?</p>
+      <blockquote data-t="sQ">“What is everyone else scrolling?”</blockquote>
+      <p data-t="s2">A few stops later I took out my own phone and felt it the other way round: a glance from the next seat. People are just as curious about what I’m scrolling.</p>
+      <p data-t="s3">That curiosity is everywhere, on every train and in every coffee queue. Viewfie makes it open: people who choose to share their screen, people who want to watch, and privacy built in from the start.</p>
+      <div class="team"><span>✨</span><span data-t="sTeam">We’re a young team, launching first in Zurich and Poland. Thanks for taking a look.</span></div>
+      <div class="sign" data-t="sSign">— The Viewfie team</div>
+    </div>
+  </div>
+</section>
+
+<style>
+.priv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px}
+.pi{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px}
+.pi .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(139,92,255,.16)}
+.pi h3{font-size:19px;margin:14px 0 6px;letter-spacing:-.3px}
+.pi p{margin:0;color:var(--muted);font-size:15.5px}
+.blurdemo{display:grid;gap:6px;margin-top:14px}
+.blurdemo span{max-width:82%;padding:7px 12px;border-radius:16px;font-size:14px;font-weight:600}
+.blurdemo .in{background:#2a2734;color:#d9d6e6;filter:blur(4px);border-bottom-left-radius:5px}
+.blurdemo .out{justify-self:end;background:#0A84FF;border-bottom-right-radius:5px}
+@media(max-width:900px){.priv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.priv{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2 data-t="pH">Curious, not creepy.</h2>
+    <p class="lede" data-t="pL">Every screen goes through our privacy filter before anyone sees it.</p>
+    <div class="priv" id="priv"></div>
+  </div>
+</section>
+
+<style>
+.wl{background:var(--grad3);padding:2px;border-radius:36px;box-shadow:0 40px 120px -50px rgba(255,79,163,.7)}
+.wl-in{background:#0D0B13;border-radius:34px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);padding:clamp(22px,4vw,52px);align-items:start}
+.perks{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px}
+.perks li{display:flex;gap:12px;align-items:flex-start;font-weight:600}
+.perks li span:first-child{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#1b1824}
+.form{background:#0C0B10;border:1px solid var(--line);border-radius:24px;overflow:hidden;min-height:200px}
+.form iframe{display:block;width:100%;height:660px;border:0;background:#0C0B10}
+.fallback{display:none;padding:28px;text-align:center}
+.fallback.show{display:block}
+.fallback p{color:var(--muted);margin:12px 0 0;font-size:14px}
+.fine{font-size:13px;color:#7D7990;margin-top:14px}
+.alt{display:none;margin:0;padding:12px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);text-align:center}
+.alt.show{display:block}
+@media(max-width:860px){.wl-in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="join">
+  <div class="wrap">
+    <div class="wl"><div class="wl-in">
+      <div>
+        <h2 data-t="jH">Get in early.</h2>
+        <p class="lede" data-t="jL">Be first when Viewfie opens in your city. It takes about 30 seconds.</p>
+        <ul class="perks">
+          <li><span>🔔</span><span data-t="j1">An email the day your city opens</span></li>
+          <li><span>🎬</span><span data-t="j2">Streamers get set up before everyone else</span></li>
+          <li><span>🗳️</span><span data-t="j3">Help decide which apps and cities come next</span></li>
+        </ul>
+        <p class="fine"><span data-t="jFine">We only use your email to tell you about early access. Unsubscribe any time.</span> <a class="plink" href="privacy.html" data-t="jPriv">Privacy policy</a></p>
+      </div>
+      <div class="form" id="formBox">
+        <div class="fallback" id="fallback">
+          <a class="btn btn-hot" href="https://form.jotform.com/263363530881055" target="_blank" rel="noopener" data-t="jBtn">Open the waitlist form</a>
+          <p data-t="jFb">The form opens in a new tab.</p>
+        </div>
+        <p class="alt" id="alt"><span data-t="jAlt">Form not showing?</span> <a href="https://form.jotform.com/263363530881055" target="_blank" rel="noopener" data-t="jAltL">Open it in a new tab</a></p>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<style>
+.faq{max-width:820px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:20px 2px;font-weight:800;font-size:19px;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#17141f;font-size:22px;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{margin:0 0 20px;color:var(--muted);max-width:64ch}
+</style>
+<section style="padding-top:0">
+  <div class="wrap faq">
+    <h2 data-t="fH">Questions</h2>
+    <div id="faq"></div>
+  </div>
+</section>
+</main>
+
+<style>
+.ft{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--muted);font-size:14px}
+.ft .wrap{display:grid;gap:14px}
+.ft p{margin:0;max-width:80ch}
+.ft a.plink{color:#fff;font-weight:700}
+.fine a.plink{color:#D6D3E2}
+</style>
+<footer class="ft">
+  <div class="wrap">
+    <a class="wm" href="#" data-go="top" aria-label="Viewfie" style="color:#fff"><i></i>viewfie</a>
+    <p id="privacy" data-t="ftP">The waitlist form asks for your email, what you want to do, your city and country, and your phone type. We use it only to contact you about early access, and we delete it on request. No cookies, no tracking.</p>
+    <p><a class="plink" href="privacy.html" data-t="ftLink">Privacy policy and imprint</a></p>
+    <p data-t="ftC">© 2026 Viewfie. The demo shows sample content, not real people.</p>
+  </div>
+</footer>
+
+<script>
+{
+const FORM = 'https://form.jotform.com/263363530881055';
+const T = {
+  en: {
+    navJoin: 'Join waitlist', eyebrow: 'Coming soon · Zurich and Poland', h1a: 'Your screen is the', h1b: 'new selfie.',
+    sub: 'Live phone screens from real people. Watch strangers text, search, shop and plan as it happens, or share your own screen and get paid for every minute someone watches.',
+    cta1: 'Get early access', cta2: 'Try the demo', tr1: '18+ only', tr2: 'ID-verified streamers', tr3: 'Privacy filter on every screen',
+    st1: '2.4K watching', st2: 'She’s typing…', st3: 'Paid per viewer-minute', st4: 'Payments always hidden',
+    cap: 'Interactive demo with sample content · swipe up inside the phone',
+    twoH: 'Two ways to Viewfie', twoL: 'Curious about other people? Watch. Have your phone in your hand anyway? Get paid for it.',
+    wH: 'Watch', wP: 'Swipe through live screens near you. Spend a credit a minute, react, move on.',
+    eH: 'Share and earn', eP: 'Choose what viewers may see, go live, and earn for every minute someone watches.',
+    cH: 'What could you earn?', cV: 'Viewers at the same time', cM: 'Minutes live', cPer: 'for this stream',
+    sTag: 'Our story', sH: 'It started on a train.',
+    s1: 'The person next to me was scrolling, and their screen was right there in my line of sight. I couldn’t really tell what they were doing, and still I couldn’t look away. What were they reading? Who were they texting? Where were they going?',
+    sQ: '“What is everyone else scrolling?”',
+    s2: 'A few stops later I took out my own phone and felt it the other way round: a glance from the next seat. People are just as curious about what I’m scrolling.',
+    s3: 'That curiosity is everywhere, on every train and in every coffee queue. Viewfie makes it open: people who choose to share their screen, people who want to watch, and privacy built in from the start.',
+    sTeam: 'We’re a young team, launching first in Zurich and Poland. Thanks for taking a look.', sSign: '— The Viewfie team',
+    pH: 'Curious, not creepy.', pL: 'Every screen goes through our privacy filter before anyone sees it.',
+    jH: 'Get in early.', jL: 'Be first when Viewfie opens in your city. It takes about 30 seconds.',
+    j1: 'An email the day your city opens', j2: 'Streamers get set up before everyone else', j3: 'Help decide which apps and cities come next',
+    jFine: 'We only use your email to tell you about early access. Unsubscribe any time.', jBtn: 'Open the waitlist form', jFb: 'The form opens in a new tab.', jAlt: 'Form not showing?', jAltL: 'Open it in a new tab',
+    fH: 'Questions',
+    ftP: 'The waitlist form asks for your email, what you want to do, your city and country, and your phone type. We use it only to contact you about early access, and we delete it on request. No cookies, no tracking.',
+    ftC: '© 2026 Viewfie. The demo shows sample content, not real people.', ftLink: 'Privacy policy and imprint', jPriv: 'Privacy policy',
+    rate: 0.04, money: (n) => 'CHF ' + Math.round(n).toLocaleString('de-CH'), note: 'Example at CHF 0.04 per viewer-minute. Final rates at launch.',
+    demo: 'demo/en.html',
+    watch: ['Swipe the feed or pick a city', 'One credit per minute, free credits to start', 'Hearts and reactions, one tap to report'],
+    earn: ['Verify your ID once (18+ only)', 'Pick the apps viewers can see', 'Watch your earnings live, withdraw to your bank'],
+    ticker: [['✍️', 'Texting an ex for the first time in 3 years', 'Winterthur'], ['🧭', 'Driving to a first date', 'Zurich'], ['🔎', 'Searching how to ask for a raise', 'Zurich'], ['✈️', 'Booking a one-way ticket to Lisbon', 'Zurich'], ['🏠', 'Working out a mortgage in Oerlikon', 'Zurich'], ['🛒', 'Choosing a birthday gift, again', 'Zug'], ['🎮', 'Stuck on level 47 for an hour', 'Baden'], ['📖', 'Reading the last chapter on the tram', 'Zurich']],
+    privacy: [
+      ['⏱️', '15 to 60 seconds behind', 'Nothing is truly live. The filter checks every frame before it reaches anyone.'],
+      ['🔒', 'Always hidden', 'Payments, passwords, banking, email, notifications, photos and the camera never reach viewers.'],
+      ['💬', 'Others stay blurred', 'Streamers can share their messages if they want. Everyone else in the chat is blurred.', true],
+      ['📍', 'A city, never an address', 'Viewers see a city or a country. Destinations on maps are hidden.'],
+      ['🪪', 'Adults only', 'Streamers verify their ID. Everyone confirms they are 18 or older.'],
+      ['🚩', 'One tap to report', 'A report for nudity or a minor ends the stream at once.'],
+    ],
+    blur: ['Sure, 7 works', 'See you at 7 then 🙂'],
+    faq: [
+      ['Is it really someone’s live screen?', 'Yes. People who choose to stream share their phone screen with a short delay. They decide which apps viewers can see, and they can pause or stop any time.'],
+      ['What can viewers never see?', 'Payments, passwords, banking, email, notifications, photos and the camera. In shared chats, everyone except the streamer is blurred.'],
+      ['How do streamers get paid?', 'For every minute someone watches. Earnings update live while you stream, and you withdraw them to your bank account.'],
+      ['Is it free to watch?', 'You get free credits when you join. After that, watching costs one credit per minute.'],
+      ['Where and when does it launch?', 'First in Zurich and Poland. Join the waitlist and we’ll email you when your city opens.'],
+    ],
+  },
+  pl: {
+    navJoin: 'Zapisz się', eyebrow: 'Już wkrótce · Polska i Zurych', h1a: 'Twój ekran to', h1b: 'nowe selfie.',
+    sub: 'Ekrany telefonów prawdziwych ludzi, na żywo. Zobacz, jak obcy piszą, szukają, kupują i planują. Albo udostępnij swój ekran i zarabiaj za każdą minutę oglądania.',
+    cta1: 'Zapisz się jako pierwszy', cta2: 'Wypróbuj demo', tr1: 'Tylko 18+', tr2: 'Nadający ze zweryfikowanym dowodem', tr3: 'Filtr prywatności na każdym ekranie',
+    st1: '2,4 tys. ogląda', st2: 'Ona pisze…', st3: 'Zarabiasz za każdą minutę', st4: 'Płatności zawsze ukryte',
+    cap: 'Interaktywne demo z przykładowymi treściami · przesuń w górę w telefonie',
+    twoH: 'Dwa sposoby na Viewfie', twoL: 'Ciekawią cię inni ludzie? Oglądaj. I tak masz telefon w ręce? Zarabiaj na tym.',
+    wH: 'Oglądaj', wP: 'Przewijaj ekrany na żywo z okolicy. Kredyt za minutę, reakcje i dalej.',
+    eH: 'Nadawaj i zarabiaj', eP: 'Wybierz, co widzą widzowie, zacznij nadawać i zarabiaj za każdą minutę oglądania.',
+    cH: 'Ile możesz zarobić?', cV: 'Widzów jednocześnie', cM: 'Minut na żywo', cPer: 'za ten stream',
+    sTag: 'Nasza historia', sH: 'Wszystko zaczęło się w pociągu.',
+    s1: 'Osoba obok mnie przewijała telefon, a jej ekran był w zasięgu mojego wzroku. Nie bardzo wiedziałem, co robi, a mimo to nie mogłem oderwać oczu. Co czyta? Do kogo pisze? Dokąd jedzie?',
+    sQ: '„Co przewijają wszyscy inni?”',
+    s2: 'Kilka przystanków później wyjąłem swój telefon i poczułem to samo, tylko w drugą stronę: spojrzenie z sąsiedniego siedzenia. Innych równie mocno ciekawi, co przewijam ja.',
+    s3: 'Ta ciekawość jest wszędzie, w każdym pociągu i w każdej kolejce po kawę. Viewfie robi z niej coś jawnego: są ci, którzy sami chcą pokazać swój ekran, ci, którzy chcą popatrzeć, i prywatność wbudowana od samego początku.',
+    sTeam: 'Jesteśmy młodym zespołem i startujemy najpierw w Polsce i w Zurychu. Dzięki, że zaglądasz.', sSign: '— Zespół Viewfie',
+    pH: 'Ciekawość, nie podglądanie.', pL: 'Każdy ekran przechodzi przez nasz filtr prywatności, zanim ktokolwiek go zobaczy.',
+    jH: 'Bądź pierwszy.', jL: 'Dowiedz się pierwszy, gdy Viewfie ruszy w twoim mieście. Zajmie to około 30 sekund.',
+    j1: 'E-mail w dniu startu w twoim mieście', j2: 'Nadający dostają dostęp przed innymi', j3: 'Pomóż wybrać kolejne aplikacje i miasta',
+    jFine: 'Twój e-mail wykorzystamy tylko do informacji o starcie. Wypisać się możesz w każdej chwili.', jBtn: 'Otwórz formularz', jFb: 'Formularz otworzy się w nowej karcie.', jAlt: 'Nie widzisz formularza?', jAltL: 'Otwórz go w nowej karcie',
+    fH: 'Pytania',
+    ftP: 'Formularz pyta o e-mail, to, co chcesz robić, miasto i kraj oraz rodzaj telefonu. Używamy tych danych tylko do kontaktu w sprawie startu i usuwamy je na prośbę. Bez plików cookie i śledzenia.',
+    ftC: '© 2026 Viewfie. Demo pokazuje przykładowe treści, nie prawdziwe osoby.', ftLink: 'Polityka prywatności i nota prawna', jPriv: 'Polityka prywatności',
+    rate: 0.18, money: (n) => Math.round(n).toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł', note: 'Przykładowa stawka: 0,18 zł za minutę jednego widza. Ostateczne stawki przy starcie.',
+    demo: 'demo/pl.html',
+    watch: ['Przewijaj albo wybierz miasto', 'Jeden kredyt za minutę, darmowe kredyty na start', 'Serca i reakcje, zgłoszenie jednym dotknięciem'],
+    earn: ['Raz zweryfikuj dowód (tylko 18+)', 'Wybierz aplikacje, które widzą widzowie', 'Patrz, jak rosną zarobki, i wypłacaj na konto'],
+    ticker: [['✍️', 'Pisze do byłej pierwszy raz od 3 lat', 'Kraków'], ['🧭', 'Jedzie na pierwszą randkę', 'Warszawa'], ['🔎', 'Szuka, jak poprosić o podwyżkę', 'Warszawa'], ['✈️', 'Kupuje bilet w jedną stronę', 'Gdańsk'], ['🏠', 'Liczy ratę kredytu', 'Wrocław'], ['🛒', 'Znowu wybiera prezent dla mamy', 'Poznań'], ['🎮', 'Od godziny utknął na poziomie 47', 'Łódź'], ['📖', 'Czyta ostatni rozdział w tramwaju', 'Poznań']],
+    privacy: [
+      ['⏱️', 'Od 15 do 60 sekund opóźnienia', 'Nic nie jest naprawdę na żywo. Filtr sprawdza każdą klatkę, zanim ktokolwiek ją zobaczy.'],
+      ['🔒', 'Zawsze ukryte', 'Płatności, hasła, bankowość, e-mail, powiadomienia, zdjęcia i aparat nigdy nie trafiają do widzów.'],
+      ['💬', 'Inni są rozmyci', 'Nadający może pokazać swoje wiadomości. Wszyscy inni na czacie są rozmyci.', true],
+      ['📍', 'Miasto, nigdy adres', 'Widzowie widzą miasto albo kraj. Cel podróży na mapie jest ukryty.'],
+      ['🪪', 'Tylko dorośli', 'Nadający weryfikują dowód. Każdy potwierdza, że ma 18 lat.'],
+      ['🚩', 'Zgłoszenie jednym dotknięciem', 'Zgłoszenie nagości lub osoby niepełnoletniej od razu kończy stream.'],
+    ],
+    blur: ['Jasne, 19 pasuje', 'To do zobaczenia o 19 🙂'],
+    faq: [
+      ['Czy to naprawdę czyjś ekran na żywo?', 'Tak. Osoby, które chcą nadawać, udostępniają ekran telefonu z krótkim opóźnieniem. Same decydują, które aplikacje widać, i mogą w każdej chwili przerwać.'],
+      ['Czego widzowie nigdy nie zobaczą?', 'Płatności, haseł, bankowości, e-maili, powiadomień, zdjęć i aparatu. Na udostępnionych czatach wszyscy poza nadającym są rozmyci.'],
+      ['Jak zarabiają nadający?', 'Za każdą minutę oglądania. Zarobki rosną na żywo podczas streamu, a wypłacasz je na konto.'],
+      ['Czy oglądanie jest darmowe?', 'Na start dostajesz darmowe kredyty. Potem minuta oglądania kosztuje jeden kredyt.'],
+      ['Gdzie i kiedy start?', 'Najpierw w Polsce i w Zurychu. Zapisz się, a damy znać mailem, gdy ruszymy w twoim mieście.'],
+    ],
+  },
+};
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = (s) => document.querySelector(s);
+let lang = 'en';
+
+// the demo phone: a 390x844 screen scaled to the frame
+const screen = $('#screen'), frame = $('#demoFrame');
+const fit = new ResizeObserver(() => { frame.style.transform = `scale(${screen.clientWidth / 390})`; });
+fit.observe(screen);
+
+// waitlist: the Jotform sits in the page on your own site; inside a preview frame it opens in a new tab
+const box = $('#formBox');
+if (window.self === window.top) {
+  const f = document.createElement('iframe');
+  f.src = FORM; f.title = 'Viewfie waitlist form'; f.loading = 'lazy';
+  box.insertBefore(f, $('#alt'));
+  $('#alt').classList.add('show');
+} else {
+  $('#fallback').classList.add('show');
+}
+
+function calc() {
+  const L = T[lang], v = +$('#cv').value, m = +$('#cm').value;
+  $('#cvO').textContent = v.toLocaleString(lang === 'pl' ? 'pl-PL' : 'en-US');
+  $('#cmO').textContent = m;
+  $('#cOut').textContent = L.money(v * m * L.rate);
+}
+$('#cv').addEventListener('input', calc);
+$('#cm').addEventListener('input', calc);
+
+function render(next) {
+  lang = next === 'pl' ? 'pl' : 'en';
+  const L = T[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach((el) => { const v = L[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
+  document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  if (!frame.src.endsWith(L.demo)) frame.src = L.demo;
+  $('#wList').innerHTML = L.watch.map((x) => `<li>${esc(x)}</li>`).join('');
+  $('#eList').innerHTML = L.earn.map((x) => `<li>${esc(x)}</li>`).join('');
+  const items = L.ticker.map(([e, t, p]) => `<span>${e} ${esc(t)} <small>· ${esc(p)}</small></span>`).join('');
+  $('#track').innerHTML = items + items;
+  $('#priv').innerHTML = L.privacy.map(([e, h, p, blur]) => `<div class="pi"><div class="ic">${e}</div><h3>${esc(h)}</h3><p>${esc(p)}</p>${blur ? `<div class="blurdemo" aria-hidden="true"><span class="in">${esc(L.blur[0])}</span><span class="out">${esc(L.blur[1])}</span></div>` : ''}</div>`).join('');
+  $('#faq').innerHTML = L.faq.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+  $('#cNote').textContent = L.note;
+  document.querySelectorAll('.plink').forEach((a) => (a.href = 'privacy.html#' + lang));
+  calc();
+}
+
+document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => {
+  if (b.dataset.lang === lang) return;
+  history.replaceState(null, '', '#' + b.dataset.lang);
+  render(b.dataset.lang);
+}));
+document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  const id = a.dataset.go;
+  (id === 'top' ? document.body : document.getElementById(id)).scrollIntoView({ behavior: 'smooth', block: id === 'demo' ? 'center' : 'start' });
+}));
+const fromHash = location.hash.slice(1);
+let start = fromHash === 'pl' || fromHash === 'en' ? fromHash : '';
+if (!start) { try { start = (navigator.language || '').toLowerCase().startsWith('pl') ? 'pl' : 'en'; } catch (e) { start = 'en'; } }
+render(start);
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if ((h === 'pl' || h === 'en') && h !== lang) render(h); });
+}
+</script>
+</body>
+</html>

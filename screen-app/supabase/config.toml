@@ -1,0 +1,21 @@
+# Minimal Supabase CLI config. Run `supabase init` in a fresh checkout if the
+# CLI asks for more keys; keep the [functions.*] sections below.
+project_id = "appname"
+
+[auth]
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+# 6-digit codes instead of magic links (the app types the code in)
+otp_length = 6
+
+# Webhooks authenticate with their own signatures, not a Supabase JWT.
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.revenuecat-webhook]
+verify_jwt = false
+
+[functions.livekit-webhook]
+verify_jwt = false
