@@ -92,7 +92,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 
 <div class="wrap">
   <header>
-    <div class="eyebrow">2 adults · prices are totals for both, in CHF · searched 1 Dec 2026</div>
+    <div class="eyebrow">2 adults · prices are totals for both, in CHF · searched 18 Dec 2026</div>
     <h1>Into <span class="codes">AGA</span> on 26 Dec, home from <span class="codes">RAK</span> in January</h1>
     <p class="sub">Outbound from Basel or Zurich to Agadir on 26 December, back from Marrakech to Basel or Zurich between 1 and 14 January. Pick one flight in each column to see your trip total, then book each leg with its link.</p>
   </header>
@@ -139,9 +139,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   <div class="notes">
     <strong>Before you book</strong>
     <ul>
-      <li>Fares are from a Kiwi.com search on 1 Dec 2026 and include one cabin bag each. Holiday fares move fast, so check the price on the booking page.</li>
+      <li>Fares are from a Kiwi.com search on 18 Dec 2026 and include one cabin bag each. Holiday fares move fast, so check the price on the booking page.</li>
       <li>Checked bags are only included where a flight says so. On easyJet, Ryanair and Air Arabia a hold bag costs extra, about CHF 40–70 per bag per flight.</li>
-      <li>With Senator status, Star Alliance flights (Swiss, Lufthansa, TAP) normally add a free extra checked bag, lounge access and priority boarding, and earn Miles &amp; More status miles. That's why the Swiss and TAP pairing is worth more than the price difference suggests.</li>
+      <li>With Senator status, Star Alliance flights (Swiss, Lufthansa, TAP) normally add a free extra checked bag, lounge access and priority boarding, and earn Miles &amp; More status miles. Since the Swiss fare rose to CHF 1,135, that's no longer enough to make up the price gap to easyJet.</li>
       <li>Flights through Kiwi.com that combine different airlines are separate tickets (self-transfer). If you miss a connection, the next airline doesn't have to rebook you.</li>
       <li>Agadir to Marrakech overland is about 3 hours by CTM/Supratours bus or car.</li>
     </ul>
@@ -152,52 +152,56 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 const K="https://kiwi.com/u/";
 // p = total CHF for 2 adults; d = minutes; flags: star, bags (checked included), night (overnight layover), self (self-transfer / multiple tickets), apt (airport change)
 const OUT=[
- {id:"o1",a:"BSL",r:"BSL → RBA → AGA",dt:"26 Dec 19:40",at:"27 Dec 20:20",d:1540,al:"Air Arabia Maroc",p:516,u:"7jrf73c4z8",night:1},
- {id:"o2",a:"ZRH",r:"ZRH → BEG → MAD → AGA",dt:"26 Dec 20:50",at:"27 Dec 22:45",d:1615,al:"Air Serbia + Ryanair",p:560,u:"mmkjxqs8q9",night:1,self:1},
- {id:"o3",a:"BSL",r:"BSL → MAN → AGA",dt:"26 Dec 11:15",at:"27 Dec 10:30",d:1455,al:"easyJet + Ryanair",p:636,u:"2whzkkqrbw",night:1,self:1},
- {id:"o4",a:"ZRH",r:"ZRH → DUS → AGA",dt:"26 Dec 08:40",at:"26 Dec 16:45",d:545,al:"Eurowings",p:674,u:"s4z9k5sxuc"},
- {id:"o5",a:"ZRH",r:"ZRH → MAN → AGA",dt:"26 Dec 10:25",at:"27 Dec 10:30",d:1505,al:"easyJet + Ryanair",p:674,u:"ggdhgc9fvh",night:1,self:1},
- {id:"o6",a:"ZRH",r:"ZRH → DUS / NRN → AGA",dt:"26 Dec 08:40",at:"26 Dec 22:55",d:915,al:"Eurowings + Ryanair",p:690,u:"5b3rzrmbw9",self:1,apt:1},
- {id:"o7",a:"ZRH",r:"ZRH → MXP / BGY → AGA",dt:"26 Dec 20:30",at:"27 Dec 10:00",d:870,al:"Ethiopian + Ryanair",p:711,u:"p2j3wqkn87",night:1,self:1,apt:1},
- {id:"o8",a:"BSL",r:"BSL → AGA",dt:"26 Dec 15:10",at:"26 Dec 18:00",d:230,al:"easyJet · direct",p:782,u:"9q3wrbd2cz"},
- {id:"o9",a:"ZRH",r:"ZRH → LTN / STN → AGA",dt:"26 Dec 10:20",at:"26 Dec 19:05",d:585,al:"easyJet + Ryanair",p:818,u:"mqvwmywz4y",self:1,apt:1},
- {id:"o10",a:"ZRH",r:"ZRH → RAK → AGA",dt:"26 Dec 06:15",at:"26 Dec 10:25",d:310,al:"Swiss",p:860,u:"53y6m6zsrq",star:1,bags:1},
- {id:"o11",a:"BSL",r:"BSL → MAN → AGA",dt:"26 Dec 11:15",at:"26 Dec 18:40",d:505,al:"easyJet",p:921,u:"2vyr6n3kjp",self:1},
- {id:"o12",a:"BSL",r:"BSL → HAM → AGA",dt:"26 Dec 06:00",at:"26 Dec 12:40",d:460,al:"easyJet + Condor",p:926,u:"q59f3p4rwy",self:1},
- {id:"o13",a:"ZRH",r:"ZRH → FRA → AGA",dt:"26 Dec 07:35",at:"26 Dec 13:40",d:425,al:"Condor",p:940,u:"bpjxq7tnfu"}
+ {id:"o1",a:"BSL",r:"BSL → RBA → AGA",dt:"26 Dec 19:40",at:"27 Dec 20:20",d:1540,al:"Air Arabia Maroc",p:508,u:"wqgzun5cdg",night:1},
+ {id:"o2",a:"BSL",r:"BSL → RBA → OUD → AGA",dt:"26 Dec 19:40",at:"27 Dec 17:10",d:1350,al:"Air Arabia Maroc + Ryanair",p:592,u:"sx9jduuvjw",night:1,self:1},
+ {id:"o3",a:"BSL",r:"BSL → DUB → GLA → AGA",dt:"26 Dec 10:30",at:"27 Dec 12:30",d:1620,al:"Ryanair + Jet2",p:669,u:"gvxcbp9mqw",night:1,self:1},
+ {id:"o4",a:"BSL",r:"BSL → AGA",dt:"26 Dec 15:10",at:"26 Dec 18:00",d:230,al:"easyJet · direct",p:678,u:"2zd2nfr4z2"},
+ {id:"o5",a:"ZRH",r:"ZRH → MXP / BGY → TNG → AGA",dt:"26 Dec 20:30",at:"27 Dec 16:30",d:1260,al:"Ethiopian + Ryanair + Air Arabia",p:733,u:"d3vg8pp9ch",night:1,self:1,apt:1},
+ {id:"o6",a:"ZRH",r:"ZRH → DUB → GLA → AGA",dt:"26 Dec 16:25",at:"27 Dec 12:30",d:1265,al:"Swiss + Ryanair + Jet2",p:778,u:"9y7yqw5bjz",night:1,self:1},
+ {id:"o7",a:"ZRH",r:"ZRH → HAM → TFS → AGA",dt:"26 Dec 09:05",at:"27 Dec 07:20",d:1395,al:"Eurowings + Ryanair",p:796,u:"bpwgd8kvmc",night:1,self:1},
+ {id:"o8",a:"ZRH",r:"ZRH → MAN → AGA",dt:"26 Dec 10:25",at:"27 Dec 10:30",d:1505,al:"easyJet + Ryanair",p:812,u:"kutrp3u73q",night:1,self:1},
+ {id:"o9",a:"ZRH",r:"ZRH → DUS / NRN → AGA",dt:"26 Dec 08:40",at:"26 Dec 22:55",d:915,al:"Eurowings + Ryanair",p:827,u:"hhght86bfm",self:1,apt:1},
+ {id:"o10",a:"ZRH",r:"ZRH → MXP / BGY → AGA",dt:"26 Dec 20:30",at:"27 Dec 10:00",d:870,al:"Ethiopian + Ryanair",p:839,u:"wjsxkh5wgn",night:1,self:1,apt:1},
+ {id:"o11",a:"ZRH",r:"ZRH → MAN → AGA",dt:"26 Dec 10:25",at:"26 Dec 18:40",d:555,al:"easyJet",p:923,u:"2qwwn5mucu",self:1},
+ {id:"o12",a:"BSL",r:"BSL → HAM → CPH → AGA",dt:"26 Dec 06:00",at:"26 Dec 15:20",d:620,al:"easyJet + SAS",p:964,u:"pxxdmxcnpt",self:1},
+ {id:"o13",a:"BSL",r:"BSL → HAM → AGA",dt:"26 Dec 06:00",at:"26 Dec 12:40",d:460,al:"easyJet + Condor",p:974,u:"54vf464krp",self:1},
+ {id:"o14",a:"BSL",r:"BSL → AMS → AGA",dt:"26 Dec 06:00",at:"26 Dec 17:20",d:740,al:"KLM + Transavia",p:1011,u:"hb7rukkvx6",self:1},
+ {id:"o15",a:"ZRH",r:"ZRH → RAK → AGA",dt:"26 Dec 06:20",at:"26 Dec 10:25",d:305,al:"Swiss",p:1135,u:"qjnm9k5dft",star:1,bags:1}
 ];
 const RET=[
- {id:"r1",a:"BSL",day:14,r:"RAK → CDG → AMS → BSL",dt:"14 Jan 05:05",at:"14 Jan 17:25",d:680,al:"KLM",p:176,u:"ygy9jdppf7"},
- {id:"r2",a:"ZRH",day:14,r:"RAK → CMN → ZRH",dt:"14 Jan 23:05",at:"15 Jan 11:15",d:670,al:"Royal Air Maroc",p:176,u:"zmsztx624f",night:1},
- {id:"r3",a:"ZRH",day:13,r:"RAK → CMN → ZRH",dt:"13 Jan 05:10",at:"13 Jan 11:30",d:320,al:"Royal Air Maroc",p:183,u:"um7bkfzmjr"},
- {id:"r4",a:"ZRH",day:14,r:"RAK → LIS → ZRH",dt:"14 Jan 14:15",at:"14 Jan 22:35",d:440,al:"TAP Air Portugal",p:205,u:"hd5k39rw8h",star:1},
- {id:"r5",a:"ZRH",day:13,r:"RAK → ZRH",dt:"13 Jan 10:05",at:"13 Jan 14:30",d:205,al:"easyJet · direct",p:211,u:"utsp5z3ttm"},
- {id:"r6",a:"BSL",day:14,r:"RAK → BSL",dt:"14 Jan 18:35",at:"14 Jan 23:00",d:205,al:"easyJet · direct",p:225,u:"cnjgzwkccy"},
- {id:"r7",a:"BSL",day:12,r:"RAK → BSL",dt:"12 Jan 18:30",at:"12 Jan 22:55",d:205,al:"easyJet · direct",p:229,u:"hz6f76mm9n"},
- {id:"r8",a:"ZRH",day:13,r:"RAK → LIS → ZRH",dt:"13 Jan 11:45",at:"13 Jan 22:35",d:590,al:"TAP Air Portugal",p:230,u:"3x498kz4gc",star:1},
- {id:"r9",a:"ZRH",day:14,r:"RAK → MAD → ZRH",dt:"14 Jan 13:30",at:"14 Jan 22:30",d:480,al:"Iberia Express + Iberia",p:234,u:"vhy5np3rjy"},
- {id:"r10",a:"BSL",day:13,r:"RAK → BSL",dt:"13 Jan 18:40",at:"13 Jan 23:05",d:205,al:"easyJet · direct",p:238,u:"b2879dw3mf"},
- {id:"r11",a:"ZRH",day:12,r:"RAK → LIS → ZRH",dt:"12 Jan 12:40",at:"12 Jan 22:35",d:535,al:"TAP Air Portugal",p:258,u:"b9fzh4d3tc",star:1},
- {id:"r12",a:"BSL",day:8,r:"RAK → CDG → AMS → BSL",dt:"8 Jan 05:05",at:"8 Jan 17:25",d:680,al:"KLM",p:267,u:"bkrb4gqhcn"},
- {id:"r13",a:"BSL",day:14,r:"RAK → BUD → BSL",dt:"14 Jan 20:10",at:"15 Jan 08:35",d:685,al:"Wizz Air",p:303,u:"jcj95b2v8g",night:1},
- {id:"r14",a:"BSL",day:8,r:"RAK → CDG → BSL",dt:"8 Jan 05:05",at:"8 Jan 13:55",d:470,al:"Air France",p:311,u:"kqyd85nj4f"},
- {id:"r15",a:"BSL",day:14,r:"RAK → FRA → BSL",dt:"14 Jan 14:45",at:"14 Jan 22:35",d:410,al:"Lufthansa",p:344,u:"d3wght2rzr",star:1,bags:1},
- {id:"r16",a:"ZRH",day:6,r:"RAK → CMN → ZRH",dt:"6 Jan 05:10",at:"6 Jan 11:50",d:340,al:"Royal Air Maroc",p:364,u:"bxzf3xqx59"},
- {id:"r17",a:"ZRH",day:8,r:"RAK → CMN → ZRH",dt:"8 Jan 05:10",at:"8 Jan 11:05",d:295,al:"Royal Air Maroc",p:364,u:"k6s3pfmdr9"},
- {id:"r18",a:"ZRH",day:11,r:"RAK → ZRH",dt:"11 Jan 12:25",at:"11 Jan 16:55",d:210,al:"Swiss · direct",p:379,u:"8phwk34mnn",star:1},
- {id:"r19",a:"BSL",day:11,r:"RAK → BSL",dt:"11 Jan 17:45",at:"11 Jan 22:10",d:205,al:"easyJet · direct",p:444,u:"xm3hs7yrp4"},
- {id:"r20",a:"ZRH",day:6,r:"RAK → AGA → ZRH",dt:"6 Jan 13:00",at:"6 Jan 19:10",d:370,al:"Swiss",p:584,u:"wncsypsuvq",star:1},
- {id:"r21",a:"ZRH",day:1,r:"RAK → ZRH",dt:"1 Jan 09:25",at:"1 Jan 13:50",d:205,al:"Swiss · direct",p:599,u:"b42zbzu49s",star:1},
- {id:"r22",a:"ZRH",day:8,r:"RAK → ZRH",dt:"8 Jan 09:25",at:"8 Jan 13:50",d:205,al:"Swiss · direct",p:639,u:"w7rhm5fst5",star:1}
+ {id:"r1",a:"ZRH",day:14,r:"RAK → CMN → ZRH",dt:"14 Jan 23:05",at:"15 Jan 11:15",d:670,al:"Royal Air Maroc",p:180,u:"h66yggcghw",night:1},
+ {id:"r2",a:"ZRH",day:13,r:"RAK → CMN → ZRH",dt:"13 Jan 05:10",at:"13 Jan 11:30",d:320,al:"Royal Air Maroc",p:198,u:"wfkktf7hjg"},
+ {id:"r3",a:"ZRH",day:13,r:"RAK → ZRH",dt:"13 Jan 10:05",at:"13 Jan 14:30",d:205,al:"easyJet · direct",p:233,u:"wjc4443gmf"},
+ {id:"r4",a:"ZRH",day:13,r:"RAK → LIS → ZRH",dt:"13 Jan 11:45",at:"13 Jan 22:35",d:590,al:"TAP Air Portugal",p:234,u:"gxky5qmvgj",star:1},
+ {id:"r5",a:"BSL",day:14,r:"RAK → BSL",dt:"14 Jan 18:35",at:"14 Jan 23:00",d:205,al:"easyJet · direct",p:276,u:"75sgvf9pmf"},
+ {id:"r6",a:"BSL",day:13,r:"RAK → BSL",dt:"13 Jan 18:40",at:"13 Jan 23:05",d:205,al:"easyJet · direct",p:278,u:"5c2vvv9x6z"},
+ {id:"r7",a:"ZRH",day:12,r:"RAK → LIS → ZRH",dt:"12 Jan 12:40",at:"12 Jan 22:35",d:535,al:"TAP Air Portugal",p:299,u:"xxy269btcu",star:1},
+ {id:"r8",a:"ZRH",day:14,r:"RAK → MAD → ZRH",dt:"14 Jan 13:30",at:"14 Jan 22:30",d:480,al:"Iberia Express + Iberia",p:316,u:"pynpgs5qmj"},
+ {id:"r9",a:"BSL",day:14,r:"RAK → BUD → BSL",dt:"14 Jan 20:10",at:"15 Jan 08:35",d:685,al:"Wizz Air",p:329,u:"4cc9qbgk4t",night:1},
+ {id:"r10",a:"BSL",day:12,r:"RAK → BSL",dt:"12 Jan 18:30",at:"12 Jan 22:55",d:205,al:"easyJet · direct",p:348,u:"349dv2v227"},
+ {id:"r11",a:"ZRH",day:13,r:"RAK → CDG → ZRH",dt:"13 Jan 05:05",at:"13 Jan 14:00",d:475,al:"Air France",p:351,u:"5pdwb25znm"},
+ {id:"r12",a:"ZRH",day:13,r:"RAK → WAW → ZRH",dt:"13 Jan 13:55",at:"14 Jan 09:35",d:1120,al:"LOT Polish Airlines",p:363,u:"u568y7zrcc",star:1,night:1},
+ {id:"r13",a:"ZRH",day:13,r:"RAK → LIS → ZRH",dt:"13 Jan 15:50",at:"13 Jan 22:35",d:345,al:"TAP Air Portugal",p:388,u:"3y53j26jws",star:1},
+ {id:"r14",a:"BSL",day:11,r:"RAK → BSL",dt:"11 Jan 17:45",at:"11 Jan 22:10",d:205,al:"easyJet · direct",p:414,u:"sjy6buk8uc"},
+ {id:"r15",a:"ZRH",day:11,r:"RAK → LIS → ZRH",dt:"11 Jan 11:45",at:"11 Jan 22:35",d:590,al:"TAP Air Portugal",p:424,u:"s9bd7dqwng",star:1},
+ {id:"r16",a:"BSL",day:8,r:"RAK → TLS → BSL",dt:"8 Jan 07:15",at:"8 Jan 18:25",d:610,al:"Royal Air Maroc + easyJet",p:441,u:"thbxwrjgdh",self:1},
+ {id:"r17",a:"BSL",day:14,r:"RAK → VLC → VIE → BSL",dt:"14 Jan 06:15",at:"14 Jan 19:25",d:730,al:"Ryanair + Austrian",p:450,u:"kt8w29x4u4",self:1},
+ {id:"r18",a:"BSL",day:10,r:"RAK → BOD → BSL",dt:"10 Jan 16:30",at:"10 Jan 23:10",d:340,al:"Royal Air Maroc + easyJet",p:459,u:"2vfjg5kqvv",self:1},
+ {id:"r19",a:"ZRH",day:11,r:"RAK → ZRH",dt:"11 Jan 12:25",at:"11 Jan 16:55",d:210,al:"Swiss · direct",p:494,u:"tb44b3xdh6",star:1},
+ {id:"r20",a:"ZRH",day:6,r:"RAK → AGA → ZRH",dt:"6 Jan 13:00",at:"6 Jan 19:10",d:370,al:"Swiss",p:494,u:"6u52xpyyu5",star:1},
+ {id:"r21",a:"ZRH",day:1,r:"RAK → ZRH",dt:"1 Jan 09:25",at:"1 Jan 13:50",d:205,al:"Swiss · direct",p:496,u:"8sjnubrfyx",star:1},
+ {id:"r22",a:"ZRH",day:8,r:"RAK → ZRH",dt:"8 Jan 09:25",at:"8 Jan 13:50",d:205,al:"Swiss · direct",p:496,u:"ynn279k74k",star:1},
+ {id:"r23",a:"ZRH",day:13,r:"RAK → MUC → ZRH",dt:"13 Jan 14:20",at:"13 Jan 21:25",d:425,al:"Lufthansa",p:518,u:"pvwdqtpyz5",star:1},
+ {id:"r24",a:"ZRH",day:14,r:"RAK → FRA → ZRH",dt:"14 Jan 14:45",at:"14 Jan 21:55",d:430,al:"Lufthansa",p:532,u:"7xmjrq9r99",star:1}
 ];
 const PICKS=[
- {t:"Best value",o:"o8",r:"r6",why:"Direct both ways on easyJet, Basel to Basel. Fastest door to door, about CHF 500 each."},
- {t:"Senator pick",o:"o10",r:"r4",why:"Swiss out (2 checked bags included), TAP back. Star Alliance both ways, so your Senator perks apply. Only about CHF 60 more than the best value pair.",star:1},
- {t:"Cheapest without overnight stops",o:"o4",r:"r3",why:"Eurowings via Düsseldorf, Royal Air Maroc via Casablanca, Zurich both ways. Lands in Agadir the same afternoon. Cheaper pairs exist only with a night spent at a connecting airport."}
+ {t:"Best value",o:"o4",r:"r5",why:"Direct both ways on easyJet, Basel to Basel. Fastest door to door, about CHF 480 each. Checked bags cost extra."},
+ {t:"Cheapest without overnight stops",o:"o4",r:"r2",why:"Direct easyJet out of Basel, back to Zurich on Royal Air Maroc via Casablanca on 13 Jan (05:10 departure). Cheaper pairs all need a night at a connecting airport."},
+ {t:"Senator pick",o:"o15",r:"r4",why:"Swiss out (2 checked bags included), TAP back via Lisbon. Star Alliance both ways, so your Senator perks apply, but it now costs about CHF 415 more than the best value pair.",star:1}
 ];
-const st={air:"any",week:"any",star:false,easy:false,sort:"price",o:"o8",r:"r6"};
-try{const s=JSON.parse(localStorage.getItem("aga-sel")||"null");if(s){Object.assign(st,s)}}catch(e){}
-const save=()=>{try{localStorage.setItem("aga-sel",JSON.stringify(st))}catch(e){}};
+const st={air:"any",week:"any",star:false,easy:false,sort:"price",o:"o4",r:"r5"};
+try{const s=JSON.parse(localStorage.getItem("aga-sel-2")||"null");if(s){Object.assign(st,s)}}catch(e){}
+const save=()=>{try{localStorage.setItem("aga-sel-2",JSON.stringify(st))}catch(e){}};
 const byId=id=>OUT.concat(RET).find(f=>f.id===id);
 const hm=m=>`${Math.floor(m/60)}h ${String(m%60).padStart(2,"0")}m`;
 const chf=n=>"CHF "+n.toLocaleString("de-CH");

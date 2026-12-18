@@ -7,4 +7,4 @@ A one-page flight planner for 2 adults:
 
 Open `index.html` in a browser. Pick one flight in each column to see the trip total, filter by home airport, return week or Star Alliance, and use the links to book each leg.
 
-Fares come from a Kiwi.com search on 1 Dec 2026, are totals for both travellers in CHF, and include one cabin bag each. Check the live price on the booking page before buying.
+Fares come from a Kiwi.com search on 18 Dec 2026, are totals for both travellers in CHF, and include one cabin bag each. Check the live price on the booking page before buying.
