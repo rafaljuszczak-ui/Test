@@ -58,6 +58,10 @@ assert.deepEqual((await q(`select allowed_apps from streams where id = $1`, [str
 // city still locked → empty feed
 assert.equal((await as(viewer.id, `select * from live_feed()`)).length, 0);
 await q(`update cities set unlocked_at = now() where id = 'poznan'`);
+// still inside the privacy delay → viewers would only see the card, so not in the feed yet
+assert.equal((await as(viewer.id, `select * from live_feed()`)).length, 0, 'hidden until the delay has passed');
+const pastDelay = (id) => q(`update streams set visible_from = now() - interval '1 second' where id = $1`, [id]);
+await pastDelay(streamId);
 const feed = await as(viewer.id, `select * from live_feed()`);
 assert.equal(feed.length, 1);
 assert.equal(feed[0].place, 'Poznań');
@@ -70,15 +74,21 @@ await fails(viewer.id, `select start_view($1)`, [streamId], 'not_adult_confirmed
 await as(viewer.id, `update profiles set is_adult_confirmed = true where id = auth.uid()`);
 const [{ start_view: session }] = await as(viewer.id, `select start_view($1)`, [streamId]);
 
+// the first 10 seconds are free
 let [t] = await as(viewer.id, `select * from watch_tick($1)`, [session]);
-assert.deepEqual(t, { balance: 9, minutes_billed: 1 });
+assert.deepEqual(t, { balance: 10, minutes_billed: 0, next_charge_in: 10, is_preview: true });
+const usePreview = (id) => q(`update view_sessions set resumed_at = resumed_at - interval '11 seconds' where id = $1`, [id]);
+await usePreview(session);
 [t] = await as(viewer.id, `select * from watch_tick($1)`, [session]);
-assert.deepEqual(t, { balance: 9, minutes_billed: 1 }, 'no double charge inside a minute');
+assert.deepEqual(t, { balance: 9, minutes_billed: 1, next_charge_in: 60, is_preview: false });
+[t] = await as(viewer.id, `select * from watch_tick($1)`, [session]);
+assert.equal(t.balance, 9, 'no double charge inside a minute');
+assert.equal(t.minutes_billed, 1);
 // another user cannot tick someone else's session
 await fails(friend.id, `select * from watch_tick($1)`, [session], 'session_not_active');
 
 const sb = (await as(streamer.id, `select * from my_balances()`))[0];
-assert.equal(sb.earnings_minor, 4);
+assert.equal(sb.earnings_minor, 0, 'free credits never become cash');
 
 // paused streams are not charged
 await q(`update view_sessions set last_tick_at = now() - interval '2 minutes' where id = $1`, [session]);
@@ -86,6 +96,72 @@ await as(streamer.id, `select set_stream_status($1, 'paused')`, [streamId]);
 [t] = await as(viewer.id, `select * from watch_tick($1)`, [session]);
 assert.equal(t.balance, 9);
 await as(streamer.id, `select set_stream_status($1, 'live')`, [streamId]);
+
+// after a pause nobody is charged until the delayed picture is back
+await q(`update view_sessions set last_tick_at = now() - interval '2 minutes' where id = $1`, [session]);
+[t] = await as(viewer.id, `select * from watch_tick($1)`, [session]);
+assert.equal(t.balance, 9);
+await pastDelay(streamId);
+
+// leaving and coming back continues the session: no second charge for the same minute
+await q(`update view_sessions set last_tick_at = now() - interval '20 seconds' where id = $1`, [session]);
+await as(viewer.id, `select end_view($1)`, [session]);
+const [{ start_view: again }] = await as(viewer.id, `select start_view($1)`, [streamId]);
+assert.equal(again, session);
+[t] = await as(viewer.id, `select * from watch_tick($1)`, [session]);
+assert.equal(t.balance, 9);
+assert.ok(t.next_charge_in <= 40 && t.next_charge_in >= 38, 'the rest of the paid minute');
+
+// free credits go first; bought ones pay the streamer
+const nextMinute = async () => {
+  await q(`update view_sessions set last_tick_at = now() - interval '61 seconds' where id = $1`, [session]);
+  return (await as(viewer.id, `select * from watch_tick($1)`, [session]))[0];
+};
+await q(`insert into credit_ledger (user_id, delta, reason, ref) values ($1, 2, 'purchase', 'tx1')`, [viewer.id]);
+for (let i = 0; i < 9; i++) await nextMinute();
+assert.equal((await as(streamer.id, `select * from my_balances()`))[0].earnings_minor, 0);
+await nextMinute();
+assert.equal((await as(streamer.id, `select * from my_balances()`))[0].earnings_minor, 2);
+t = await nextMinute();
+assert.equal(t.balance, 0);
+t = await nextMinute();
+assert.deepEqual([t.balance, t.next_charge_in], [0, 0], 'out of credits');
+await fails(viewer.id, `select * from watch_tick($1)`, [session], 'session_not_active');
+assert.equal((await as(streamer.id, `select * from my_balances()`))[0].earnings_minor, 4);
+
+// swiping through many streams quickly costs nothing, and the preview adds up across visits
+const [swiper] = await q(`insert into auth.users (email) values ('sw@x.pl') returning id`);
+await as(swiper.id, `update profiles set is_adult_confirmed = true where id = auth.uid()`);
+for (let i = 0; i < 12; i++) {
+  const [u] = await q(`insert into auth.users (email) values ($1) returning id`, [`s${i}@x.pl`]);
+  await q(`update profiles set identity_status = 'verified', rules_accepted_at = now() where id = $1`, [u.id]);
+  const [{ id }] = await as(u.id, `select start_stream('x','poznan','city',30, array['browser']) id`);
+  await pastDelay(id);
+  const [{ sid }] = await as(swiper.id, `select start_view($1) sid`, [id]);
+  const [first] = await as(swiper.id, `select * from watch_tick($1)`, [sid]);
+  assert.deepEqual([first.balance, first.is_preview], [10, true]);
+  if (i === 11) {
+    await q(`update view_sessions set resumed_at = now() - interval '7 seconds' where id = $1`, [sid]);
+    await as(swiper.id, `select end_view($1)`, [sid]);
+    await as(swiper.id, `select start_view($1)`, [id]);
+    const [back] = await as(swiper.id, `select * from watch_tick($1)`, [sid]);
+    assert.deepEqual([back.next_charge_in, back.is_preview], [3, true], 'only the unused free seconds are left');
+  }
+  await q(`delete from auth.users where id = $1`, [u.id]);
+}
+
+// payouts: internal only, and a balance leaves once
+await fails(streamer.id, `select * from begin_payout($1)`, [streamer.id], 'permission denied');
+await q(`update profiles set stripe_account_id = 'acct_1', payouts_enabled = true where id = $1`, [streamer.id]);
+assert.equal((await q(`select * from begin_payout($1)`, [streamer.id]))[0].status, 'below_minimum');
+await q(`insert into earnings_ledger (user_id, amount_minor, currency, reason, ref) values ($1, 2996, 'CHF', 'bonus', 'b1')`, [streamer.id]);
+const [pay] = await q(`select * from begin_payout($1)`, [streamer.id]);
+assert.deepEqual([pay.status, pay.amount_minor, pay.account], ['ready', 3000, 'acct_1']);
+assert.equal((await q(`select * from begin_payout($1)`, [streamer.id]))[0].status, 'below_minimum');
+
+// watching again needs an open session for the checks below
+await q(`insert into credit_ledger (user_id, delta, reason, ref) values ($1, 5, 'purchase', 'tx2')`, [viewer.id]);
+await as(viewer.id, `select start_view($1)`, [streamId]);
 
 // reactions + stats
 await as(viewer.id, `select react($1, 'heart')`, [streamId]);

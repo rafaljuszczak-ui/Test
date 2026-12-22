@@ -86,6 +86,12 @@ export function StreamPage({ item, active, height, onNext, onToast }: Props) {
     onNext();
   }
 
+  const price =
+    watch.status !== 'watching'
+      ? t('feed.priceChipFree')
+      : watch.isPreview
+        ? t('feed.priceChipPreview', { n: watch.nextChargeIn })
+        : t('feed.priceChip');
   const place = item.city_id ? item.place : t(`countries.${item.country_code}`);
 
   return (
@@ -170,7 +176,7 @@ export function StreamPage({ item, active, height, onNext, onToast }: Props) {
         </Text>
         <View style={s.priceChip}>
           <Icon name="flash" size={12} color={colors.accent} />
-          <Text style={s.priceText}>{t('feed.priceChip')}</Text>
+          <Text style={s.priceText}>{price}</Text>
         </View>
       </View>
 
@@ -180,7 +186,7 @@ export function StreamPage({ item, active, height, onNext, onToast }: Props) {
             colors={brandGradient}
             start={{ x: 0, y: 0.5 }}
             end={{ x: 1, y: 0.5 }}
-            style={[s.progressFill, { width: `${(watch.nextChargeIn / 60) * 100}%` }]}
+            style={[s.progressFill, { width: `${(watch.nextChargeIn / watch.period) * 100}%` }]}
           />
         </View>
       ) : null}

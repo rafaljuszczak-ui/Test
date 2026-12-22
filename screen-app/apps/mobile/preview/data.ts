@@ -57,7 +57,7 @@ export function liveStats(): StreamStats {
     viewers,
     hearts: Math.round(s * 2.2),
     reactions: Math.round(s * 2.9),
-    earned_minor: Math.round((s / 60) * viewers * 4) + 12,
+    earned_minor: Math.round((s / 60) * viewers * 2) + 12,
     currency: 'CHF',
     top_places: [
       { place: 'Warszawa', n: Math.ceil(viewers * 0.46) },
