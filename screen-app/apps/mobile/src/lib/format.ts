@@ -15,6 +15,6 @@ export function clock(totalSeconds: number) {
 }
 
 /** Streamer rate in minor units per viewer-minute; keep in sync with app_config.streamer_rate_minor. */
-export const STREAMER_RATE_MINOR = 4;
+export const STREAMER_RATE_MINOR = 2;
 export const PAYOUT_CURRENCY = 'CHF';
 export const MIN_PAYOUT_MINOR = 2000;

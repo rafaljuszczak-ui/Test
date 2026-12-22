@@ -12,6 +12,9 @@ const listeners = new Set<Listener>();
 const profile = { ...data.profile };
 let credits = data.wallet.credits;
 let earnings = data.wallet.earnings_minor;
+/** Streams already opened, so the free first seconds are given once per stream, as on the server. */
+const opened = new Map<string, { at: number; paidAt?: number }>();
+const PREVIEW_S = 10;
 
 const ok = <T>(value: T) => Promise.resolve({ data: value, error: null });
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -32,9 +35,20 @@ async function rpc(fn: string, args: Record<string, unknown> = {}) {
       const city = args.p_city as string | null;
       return ok(data.feed.filter((f) => !city || f.city_id === city));
     }
-    case 'watch_tick':
-      credits = Math.max(0, credits - 1);
-      return ok([{ balance: credits, minutes_billed: 1 }]);
+    case 'watch_tick': {
+      const view = opened.get(String(args.p_session)) ?? { at: Date.now() };
+      opened.set(String(args.p_session), view);
+      const answer = (next_charge_in: number, is_preview = false) =>
+        ok([{ balance: credits, minutes_billed: view.paidAt ? 1 : 0, next_charge_in, is_preview }]);
+      const sincePaid = view.paidAt ? (Date.now() - view.paidAt) / 1000 : Infinity;
+      if (sincePaid < 55) return answer(Math.ceil(60 - sincePaid));
+      const watched = (Date.now() - view.at) / 1000;
+      if (!view.paidAt && watched < PREVIEW_S) return answer(Math.ceil(PREVIEW_S - watched), true);
+      if (credits < 1) return answer(0);
+      credits -= 1;
+      view.paidAt = Date.now();
+      return answer(60);
+    }
     case 'stream_stats':
       return ok([data.liveStats()]);
     case 'redeem_referral':

@@ -126,8 +126,9 @@ export const redeemReferral = (code: string) => rpc<'double_rate' | 'credits' | 
 // --- watching --------------------------------------------------------------
 export type WatchStart = { sessionId: string; token: string; room: string; delaySeconds: number };
 export const startWatching = (streamId: string) => invoke<WatchStart>('watch-start', { streamId });
-export const watchTick = async (sessionId: string) =>
-  (await rpc<{ balance: number; minutes_billed: number }[]>('watch_tick', { p_session: sessionId }))[0];
+/** `next_charge_in` is when to call again, in seconds; 0 means the viewer is out of credits. */
+export type WatchTick = { balance: number; minutes_billed: number; next_charge_in: number; is_preview: boolean };
+export const watchTick = async (sessionId: string) => (await rpc<WatchTick[]>('watch_tick', { p_session: sessionId }))[0];
 export const endWatching = (sessionId: string) => rpc<void>('end_view', { p_session: sessionId });
 export const react = (streamId: string, kind: ReactionKind) => rpc<void>('react', { p_stream: streamId, p_kind: kind });
 export const reportStream = (streamId: string, reason: ReportReason) =>

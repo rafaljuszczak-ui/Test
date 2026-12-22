@@ -73,11 +73,18 @@ RevenueCat (credit packs), LiveKit (stream ended) via webhooks.
 Key rules live in the database, not the app, so a modified app cannot get
 around them:
 
-- **Money**: viewers pay 1 credit per started minute, charged by the server at
-  most once every 55 s, never while a stream is paused. Streamers earn
-  `streamer_rate_minor` per viewer-minute (default 4 = CHF 0.04), doubled for 7
-  days after a successful invite. Every movement is a ledger row with a unique
-  reference, so retries never double-charge.
+- **Money**: the first `free_preview_seconds` (default 10) of every stream are
+  free, then viewers pay 1 credit per started minute, charged by the server at
+  most once every 55 s, never while a stream is paused or still inside its privacy
+  delay. Coming back to a stream continues the same session, so a paid minute is
+  not charged twice. Streamers earn `streamer_rate_minor` per minute a viewer pays
+  for with bought credits (default 2 = CHF 0.02), doubled for 7 days after a
+  successful invite. Free credits (sign-up, invites) are spent first and never
+  turn into earnings. Every movement is a ledger row with a unique reference, so
+  retries never double-charge, and a payout checks and takes the balance in one
+  locked step.
+- **Hide and Pause**: muting the screen track makes the relay drop every frame
+  still waiting in the delay and show the "back soon" card at once.
 - **Safety**: only ID-verified adults who accepted the rules can go live; viewers
   must confirm 18+. Streamers pick allowed apps from browser, games, shopping,
   social, maps, reading and messages; e-mail, banking, payments, photos, camera,
@@ -94,6 +101,23 @@ around them:
 
 All tunables are rows in `app_config` and `cities`; change them with SQL, no
 release needed.
+
+## What a credit has to earn
+
+A credit pays for one viewer-minute, so what is left of its price after VAT and
+the store's fee must stay above the streamer's rate. For Poland (23% VAT; CHF 1 =
+PLN 4.77 on 21 Dec 2026, ECB), CHF 0.02 is PLN 0.095:
+
+| Pack | Example price | Left per credit, 15% store fee | Left per credit, 30% store fee |
+|---|---|---|---|
+| 50 | 9,99 zł | 0,138 zł | 0,114 zł |
+| 120 | 21,99 zł | 0,127 zł | 0,104 zł |
+| 350 | 59,99 zł | 0,118 zł | 0,098 zł |
+
+Left per credit = price ÷ credits ÷ 1.23 × (1 − store fee). Check it again
+whenever you change a pack price, the rate or the currency. The double rate after
+an invite costs CHF 0.04 per minute, which is more than a credit brings in: treat
+it as a marketing cost. Servers, vision checks and Stripe fees come on top.
 
 ## Accounts you need
 

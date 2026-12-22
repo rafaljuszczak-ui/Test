@@ -91,6 +91,10 @@ export class StreamRelay {
   private stopped = false;
   private startedAt = Date.now();
   private sawStreamer = false;
+  /** the streamer paused or pressed Hide: nothing they shared may go out, not even delayed frames */
+  private hidden = false;
+  /** goes up with every hide, so work that was already under way can tell it is out of date */
+  private epoch = 0;
 
   /** With messages opted in, every output frame gets its own vision check, so blur boxes match what is on screen. */
   private readonly visionEveryMs: number;
@@ -110,11 +114,20 @@ export class StreamRelay {
       new TrackPublishOptions({ source: TrackSource.SOURCE_SCREENSHARE, simulcast: false }),
     );
 
-    this.raw.on(RoomEvent.TrackSubscribed, (remoteTrack: RemoteTrack) => {
+    this.raw.on(RoomEvent.TrackSubscribed, (remoteTrack: RemoteTrack, publication) => {
       if (remoteTrack.kind === TrackKind.KIND_VIDEO) {
         this.sawStreamer = true;
+        if (publication.muted) this.hide();
+        else this.unhide();
         this.consume(remoteTrack).catch((e) => console.error(`[${this.o.streamId}] consume`, e));
       }
+    });
+    // the app mutes the track for Pause and Hide
+    this.raw.on(RoomEvent.TrackMuted, (publication) => {
+      if (publication.kind === TrackKind.KIND_VIDEO) this.hide();
+    });
+    this.raw.on(RoomEvent.TrackUnmuted, (publication) => {
+      if (publication.kind === TrackKind.KIND_VIDEO) this.unhide();
     });
     this.raw.on(RoomEvent.ParticipantDisconnected, (participant) => {
       if (participant.identity.startsWith('s-')) this.stop('streamer_left');
@@ -122,6 +135,20 @@ export class StreamRelay {
     await this.raw.connect(this.o.livekitUrl, this.o.subscriberToken);
 
     this.timer = setInterval(() => this.tick(), Math.round(1000 / this.o.fps));
+  }
+
+  /** Drops everything still waiting in the delay and shows the "back soon" card now. */
+  hide() {
+    this.hidden = true;
+    this.epoch += 1;
+    this.buffer = [];
+    this.remote = [];
+    this.showPlaceholder(Date.now());
+  }
+
+  /** Frames flow again; viewers see them once the full delay has passed. */
+  unhide() {
+    this.hidden = false;
   }
 
   async stop(reason: string) {
@@ -139,6 +166,7 @@ export class StreamRelay {
     const minGap = 1000 / this.o.fps;
     for await (const event of stream) {
       if (this.stopped) break;
+      if (this.hidden) continue;
       const now = Date.now();
       if (now - this.lastIngest < minGap) continue; // sample down to the output rate
       this.lastIngest = now;
@@ -147,6 +175,7 @@ export class StreamRelay {
   }
 
   private async ingest(frame: VideoFrame, ts: number) {
+    const epoch = this.epoch;
     const rgba = frame.convert(VideoBufferType.RGBA);
     const input = Buffer.from(rgba.data.buffer, rgba.data.byteOffset, rgba.data.byteLength);
     const { data, info } = await sharp(input, { raw: { width: rgba.width, height: rgba.height, channels: 4 } })
@@ -161,6 +190,7 @@ export class StreamRelay {
     const jpeg = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
       .jpeg({ quality: 70 })
       .toBuffer();
+    if (epoch !== this.epoch) return; // hidden while this frame was being prepared
     this.buffer.push({ ts, jpeg, local });
 
     if (this.o.vision && ts - this.lastVision >= this.visionEveryMs) {
@@ -179,6 +209,7 @@ export class StreamRelay {
     if (this.ticking || this.stopped || !this.source) return;
     this.ticking = true;
     try {
+      const epoch = this.epoch;
       const now = Date.now();
       if (!this.sawStreamer && now - this.startedAt > NO_STREAMER_TIMEOUT_MS) {
         await this.stop('streamer_never_joined');
@@ -195,7 +226,7 @@ export class StreamRelay {
 
       if (!frame) {
         // paused, hidden or no frames: show the card instead of freezing on the last frame
-        if (now - this.lastRealFrameOut > 2000 && now - this.lastPlaceholderOut > 1000) this.showPlaceholder(now);
+        if ((this.hidden || now - this.lastRealFrameOut > 2000) && now - this.lastPlaceholderOut > 1000) this.showPlaceholder(now);
         return;
       }
 
@@ -214,6 +245,7 @@ export class StreamRelay {
       }
 
       const { data, info } = await blurBoxes(frame.jpeg, decision.redact ?? []);
+      if (epoch !== this.epoch) return; // hidden while this frame was being blurred
       this.source.captureFrame(new VideoFrame(new Uint8Array(data), info.width, info.height, VideoBufferType.RGBA));
       this.lastRealFrameOut = now;
     } catch (e) {

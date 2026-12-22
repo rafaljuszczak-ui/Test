@@ -11,8 +11,8 @@ export const purchasesAvailable = () => true;
 export const identifyPurchaser = async () => undefined;
 export const loadCreditPacks = async (): Promise<CreditPack[]> => [
   { pkg: { identifier: 'p50' }, credits: 50, price: '9,99 zł' },
-  { pkg: { identifier: 'p120' }, credits: 120, price: '19,99 zł' },
-  { pkg: { identifier: 'p350' }, credits: 350, price: '49,99 zł' },
+  { pkg: { identifier: 'p120' }, credits: 120, price: '21,99 zł' },
+  { pkg: { identifier: 'p350' }, credits: 350, price: '59,99 zł' },
 ];
 export const buyPack = async () => new Promise((r) => setTimeout(r, 600));
 export const restorePurchases = async () => undefined;

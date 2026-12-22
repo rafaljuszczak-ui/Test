@@ -8,30 +8,16 @@ Deno.serve(
     const { user } = await userClient(req);
     const db = adminClient();
 
-    const [{ data: profile }, { data: config }, { data: rows }] = await Promise.all([
-      db.from('profiles').select('stripe_account_id, payouts_enabled, is_banned').eq('id', user.id).single(),
-      db.from('app_config').select('key, value').in('key', ['min_payout_minor', 'payout_currency']),
-      db.from('earnings_ledger').select('amount_minor').eq('user_id', user.id),
-    ]);
-    if (!profile?.stripe_account_id || !profile.payouts_enabled) return json({ status: 'payouts_not_enabled' });
-    if (profile.is_banned) return json({ status: 'banned' });
-
-    const settings = Object.fromEntries((config ?? []).map((r) => [r.key, r.value]));
-    const minimum = Number(settings.min_payout_minor ?? 2000);
-    const currency = String(settings.payout_currency ?? 'CHF').toLowerCase();
-    const balance = (rows ?? []).reduce((sum, r) => sum + Number(r.amount_minor), 0);
-    if (balance < minimum) return json({ status: 'below_minimum', amount_minor: balance });
-
-    // record first (idempotency key = ledger row), then transfer
-    const ref = `payout:${user.id}:${Date.now()}`;
-    const { error } = await db
-      .from('earnings_ledger')
-      .insert({ user_id: user.id, amount_minor: -balance, currency: currency.toUpperCase(), reason: 'payout', ref });
+    // checks the balance and takes it in one locked step, so two taps can't pay twice
+    const { data, error } = await db.rpc('begin_payout', { p_user: user.id }).single();
     if (error) throw new Error(error.message);
+    const payout = data as { status: string; amount_minor: number; currency: string; ref: string; account: string };
+    if (payout.status !== 'ready') return json({ status: payout.status, amount_minor: payout.amount_minor });
+    const { ref, amount_minor: balance } = payout;
 
     try {
       const transfer = await stripeClient().transfers.create(
-        { amount: balance, currency, destination: profile.stripe_account_id, metadata: { user_id: user.id, ref } },
+        { amount: balance, currency: payout.currency.toLowerCase(), destination: payout.account, metadata: { user_id: user.id, ref } },
         { idempotencyKey: ref },
       );
       return json({ status: 'sent', amount_minor: balance, transfer: transfer.id });
