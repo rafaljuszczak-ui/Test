@@ -159,12 +159,12 @@ section{padding:clamp(56px,8vw,104px) 0}
         <ul id="eList"></ul>
         <div class="calc">
           <h4 data-t="cH">What could you earn?</h4>
-          <label for="cv"><span data-t="cV">Viewers at the same time</span><b id="cvO">150</b></label>
+          <label for="cv"><span data-t="cV">Paying viewers at the same time</span><b id="cvO">150</b></label>
           <input id="cv" type="range" min="10" max="3000" step="10" value="150">
           <label for="cm"><span data-t="cM">Minutes live</span><b id="cmO">45</b></label>
           <input id="cm" type="range" min="10" max="180" step="5" value="45">
-          <div class="earn"><b id="cOut">CHF 270</b><span data-t="cPer">for this stream</span></div>
-          <small id="cNote">Example at CHF 0.04 per viewer-minute. Final rates at launch.</small>
+          <div class="earn"><b id="cOut">CHF 135</b><span data-t="cPer">for this stream</span></div>
+          <small id="cNote">Example at CHF 0.02 per paying viewer-minute. Free previews and free credits don’t count. Final rates at launch.</small>
         </div>
       </article>
     </div>
@@ -339,7 +339,7 @@ const T = {
     twoH: 'Two ways to Viewfie', twoL: 'Curious about other people? Watch. Have your phone in your hand anyway? Get paid for it.',
     wH: 'Watch', wP: 'Swipe through live screens near you. Spend a credit a minute, react, move on.',
     eH: 'Share and earn', eP: 'Choose what viewers may see, go live, and earn for every minute someone watches.',
-    cH: 'What could you earn?', cV: 'Viewers at the same time', cM: 'Minutes live', cPer: 'for this stream',
+    cH: 'What could you earn?', cV: 'Paying viewers at the same time', cM: 'Minutes live', cPer: 'for this stream',
     sTag: 'Our story', sH: 'It started on a train.',
     s1: 'The person next to me was scrolling, and their screen was right there in my line of sight. I couldn’t really tell what they were doing, and still I couldn’t look away. What were they reading? Who were they texting? Where were they going?',
     sQ: '“What is everyone else scrolling?”',
@@ -353,7 +353,7 @@ const T = {
     fH: 'Questions',
     ftP: 'The waitlist form asks for your email, what you want to do, your city and country, and your phone type. We use it only to contact you about early access, and we delete it on request. No cookies, no tracking.',
     ftC: '© 2026 Viewfie. The demo shows sample content, not real people.', ftLink: 'Privacy policy and imprint', jPriv: 'Privacy policy',
-    rate: 0.04, money: (n) => 'CHF ' + Math.round(n).toLocaleString('de-CH'), note: 'Example at CHF 0.04 per viewer-minute. Final rates at launch.',
+    rate: 0.02, money: (n) => 'CHF ' + Math.round(n).toLocaleString('de-CH'), note: 'Example at CHF 0.02 per paying viewer-minute. Free previews and free credits don’t count. Final rates at launch.',
     demo: 'demo/en.html',
     watch: ['Swipe the feed or pick a city', 'One credit per minute, free credits to start', 'Hearts and reactions, one tap to report'],
     earn: ['Verify your ID once (18+ only)', 'Pick the apps viewers can see', 'Watch your earnings live, withdraw to your bank'],
@@ -370,7 +370,7 @@ const T = {
     faq: [
       ['Is it really someone’s live screen?', 'Yes. People who choose to stream share their phone screen with a short delay. They decide which apps viewers can see, and they can pause or stop any time.'],
       ['What can viewers never see?', 'Payments, passwords, banking, email, notifications, photos and the camera. In shared chats, everyone except the streamer is blurred.'],
-      ['How do streamers get paid?', 'For every minute someone watches. Earnings update live while you stream, and you withdraw them to your bank account.'],
+      ['How do streamers get paid?', 'For every minute a paying viewer watches. Free previews and free credits don’t count. Earnings update live while you stream, and you withdraw them to your bank account.'],
       ['Is it free to watch?', 'You get free credits when you join. After that, watching costs one credit per minute.'],
       ['Where and when does it launch?', 'First in Zurich and Poland. Join the waitlist and we’ll email you when your city opens.'],
     ],
@@ -384,7 +384,7 @@ const T = {
     twoH: 'Dwa sposoby na Viewfie', twoL: 'Ciekawią cię inni ludzie? Oglądaj. I tak masz telefon w ręce? Zarabiaj na tym.',
     wH: 'Oglądaj', wP: 'Przewijaj ekrany na żywo z okolicy. Kredyt za minutę, reakcje i dalej.',
     eH: 'Nadawaj i zarabiaj', eP: 'Wybierz, co widzą widzowie, zacznij nadawać i zarabiaj za każdą minutę oglądania.',
-    cH: 'Ile możesz zarobić?', cV: 'Widzów jednocześnie', cM: 'Minut na żywo', cPer: 'za ten stream',
+    cH: 'Ile możesz zarobić?', cV: 'Płacących widzów jednocześnie', cM: 'Minut na żywo', cPer: 'za ten stream',
     sTag: 'Nasza historia', sH: 'Wszystko zaczęło się w pociągu.',
     s1: 'Osoba obok mnie przewijała telefon, a jej ekran był w zasięgu mojego wzroku. Nie bardzo wiedziałem, co robi, a mimo to nie mogłem oderwać oczu. Co czyta? Do kogo pisze? Dokąd jedzie?',
     sQ: '„Co przewijają wszyscy inni?”',
@@ -398,7 +398,7 @@ const T = {
     fH: 'Pytania',
     ftP: 'Formularz pyta o e-mail, to, co chcesz robić, miasto i kraj oraz rodzaj telefonu. Używamy tych danych tylko do kontaktu w sprawie startu i usuwamy je na prośbę. Bez plików cookie i śledzenia.',
     ftC: '© 2026 Viewfie. Demo pokazuje przykładowe treści, nie prawdziwe osoby.', ftLink: 'Polityka prywatności i nota prawna', jPriv: 'Polityka prywatności',
-    rate: 0.18, money: (n) => Math.round(n).toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł', note: 'Przykładowa stawka: 0,18 zł za minutę jednego widza. Ostateczne stawki przy starcie.',
+    rate: 0.09, money: (n) => Math.round(n).toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł', note: 'Przykładowa stawka: około 0,09 zł za minutę jednego płacącego widza. Darmowy podgląd i darmowe kredyty się nie liczą. Ostateczne stawki przy starcie.',
     demo: 'demo/pl.html',
     watch: ['Przewijaj albo wybierz miasto', 'Jeden kredyt za minutę, darmowe kredyty na start', 'Serca i reakcje, zgłoszenie jednym dotknięciem'],
     earn: ['Raz zweryfikuj dowód (tylko 18+)', 'Wybierz aplikacje, które widzą widzowie', 'Patrz, jak rosną zarobki, i wypłacaj na konto'],
@@ -415,7 +415,7 @@ const T = {
     faq: [
       ['Czy to naprawdę czyjś ekran na żywo?', 'Tak. Osoby, które chcą nadawać, udostępniają ekran telefonu z krótkim opóźnieniem. Same decydują, które aplikacje widać, i mogą w każdej chwili przerwać.'],
       ['Czego widzowie nigdy nie zobaczą?', 'Płatności, haseł, bankowości, e-maili, powiadomień, zdjęć i aparatu. Na udostępnionych czatach wszyscy poza nadającym są rozmyci.'],
-      ['Jak zarabiają nadający?', 'Za każdą minutę oglądania. Zarobki rosną na żywo podczas streamu, a wypłacasz je na konto.'],
+      ['Jak zarabiają nadający?', 'Za każdą minutę, którą ogląda płacący widz. Darmowy podgląd i darmowe kredyty się nie liczą. Zarobki rosną na żywo podczas streamu, a wypłacasz je na konto.'],
       ['Czy oglądanie jest darmowe?', 'Na start dostajesz darmowe kredyty. Potem minuta oglądania kosztuje jeden kredyt.'],
       ['Gdzie i kiedy start?', 'Najpierw w Polsce i w Zurychu. Zapisz się, a damy znać mailem, gdy ruszymy w twoim mieście.'],
     ],
